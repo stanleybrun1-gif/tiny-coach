@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brown — en match</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--fond); color:var(--texte); font-family:-apple-system, system-ui, sans-serif; }
+  .ecran { display:none; height:100%; } .ecran.on { display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:14px; padding:14px 20px; }
+  header h1 { margin:0; font-size:26px; } header h1 span { color:var(--orange); }
+  .retour { background:#15535c; color:var(--texte); border:1px solid var(--bord); border-radius:14px; font-size:22px; padding:12px 20px; }
+  #problemes { flex:1; grid-auto-rows:max-content; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; padding:6px 20px 20px; align-content:start; overflow:auto; }
+  .tuile { background:var(--carte); border:2px solid var(--bord); border-radius:20px; padding:22px; text-align:left; color:var(--texte); min-height:130px; display:flex; flex-direction:column; justify-content:flex-start; cursor:pointer; }
+  .tuile:active { border-color:var(--orange); }
+  .tuile .ico { font-size:40px; } .tuile b { display:block; font-size:24px; margin-top:6px; } .tuile small { color:var(--doux); font-size:16px; }
+  .corps { flex:1; display:flex; gap:12px; padding:0 12px 12px; min-height:0; }
+  #jeux { width:270px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+  #jeux button { background:var(--carte); border:2px solid var(--bord); border-radius:16px; color:var(--texte); text-align:left; padding:16px; font-size:20px; font-weight:700; }
+  #jeux button small { display:block; font-weight:400; color:var(--doux); font-size:14px; margin-top:4px; }
+  #jeux button.actif { border-color:var(--orange); color:var(--orange); background:#2a4c46; }
+  iframe { flex:1; border:0; border-radius:16px; background:var(--carte); }
+  .plein #jeux { display:none; }
+  #dessiner { margin-left:auto; }
+  #groupes { display:flex; gap:10px; padding:0 20px 12px; flex-wrap:wrap; }
+  #groupes button { background:var(--carte); color:var(--texte); border:2px solid var(--bord); border-radius:16px; font-size:22px; font-weight:700; padding:14px 22px; }
+  #cherche { margin-left:auto; width:min(340px, 45vw); background:var(--carte); color:var(--texte); border:2px solid var(--bord); border-radius:14px; font:inherit; font-size:18px; padding:12px 16px; }
+  #cherche:focus { outline:0; border-color:var(--orange); }
+  .rien { grid-column:1 / -1; color:var(--doux); font-size:20px; padding:20px; }
+  #plan { flex:1; display:none; overflow:auto; background:var(--carte); border-radius:16px; padding:22px 26px; font-size:20px; line-height:1.5; }
+  #plan h2 { margin:0 0 12px; } #plan p { margin:0 0 12px; } #plan b { color:var(--orange); }
+  .voirPlan #plan { display:block; } .voirPlan iframe { display:none; }
+  #jeux button.lePlan { border-style:dashed; }
+  @media (max-width:700px) {
+    header { padding:10px 12px; gap:8px; flex-wrap:wrap; } header h1 { font-size:20px; } .retour { font-size:15px; padding:9px 12px; }
+    #cherche { width:100%; margin:0; font-size:16px; padding:10px 12px; }
+    #groupes { padding:0 12px 10px; gap:7px; } #groupes button { font-size:15px; padding:10px 12px; border-radius:12px; }
+    #problemes { grid-template-columns:1fr 1fr; gap:10px; padding:4px 12px 14px; } .tuile { padding:14px; min-height:0; border-radius:16px; } .tuile .ico { font-size:28px; } .tuile b { font-size:16px; } .tuile small { font-size:13px; }
+    #e2 header { flex-wrap:nowrap; } #e2 h1 { flex:1; min-width:0; font-size:17px; line-height:1.2; } #e2 .retour { flex:none; font-size:14px; padding:9px 10px; }
+    #grand { display:none; } #dessiner { margin-left:auto; } .corps { flex-direction:column; padding:0 8px 8px; } #jeux { width:100%; flex-direction:row; flex:none; } #jeux { gap:7px; } #jeux button { flex:0 0 auto; max-width:230px; font-size:14px; padding:9px 12px; border-radius:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #e2 header { padding:8px 10px; } #jeux button small { display:none; } #plan { font-size:17px; padding:16px; }
+  }
+  #groupes button.actif { border-color:var(--orange); color:var(--orange); background:#2a4c46; }
+</style>
+</head>
+<body>
+<section class="ecran on" id="e1">
+  <header><h1 id="grosTitre"></h1><input id="cherche" type="search" placeholder="🔎 Chercher un jeu ou un exercice…" aria-label="Chercher un jeu ou un exercice"></header>
+  <nav id="groupes"></nav>
+  <div id="problemes"></div>
+</section>
+<section class="ecran" id="e2">
+  <header><button class="retour" id="retour">◀ Retour</button><h1 id="titre"></h1><button class="retour" id="dessiner">✏️ Dessiner</button><button class="retour" id="grand">⛶ Plein écran</button></header>
+  <div class="corps"><div id="jeux"></div><iframe id="vue" allow="web-share; fullscreen" title="Animation du jeu"></iframe><div id="plan"></div></div>
+</section>
+<script src="jeux-data.js"></script>
+<script src="plans.js"></script>
+<script src="membres.js"></script>
+<script src="menu.js"></script>
+<script>
+"use strict";
+/* Chaque problème de match = un groupe de jeux (champ « contre » des jeux). */
+const PROBLEMES = [
+  // ⚔️ Attaque
+  { g:"A", ico:"🧍", nom:"Ils jouent homme à homme", contre:["contre une défense homme à homme"] },
+  { g:"A", ico:"🔀", nom:"Zone ou homme à homme ? Un jeu pour les deux", contre:["zone ou homme à homme : un jeu pour les deux"] },
+  { g:"A", ico:"🔥", nom:"Ils nous pressent", contre:["pour casser une presse"] },
+  { g:"A", ico:"🧱", nom:"Ils jouent en zone 2-3", contre:["contre une zone 2-3"] },
+  { g:"A", ico:"🧱", nom:"Ils jouent en zone 3-2", contre:["contre une zone 3-2"] },
+  { g:"A", ico:"🧱", nom:"Ils jouent en zone 1-3-1", contre:["contre une zone 1-3-1"] },
+  { g:"A", ico:"🎯", nom:"Ils collent notre meilleure joueuse", contre:["contre une box-and-one"] },
+  { g:"A", ico:"🎯", nom:"Ils collent nos deux meilleures joueuses", contre:["contre une triangle-and-two"] },
+  { g:"A", ico:"🎯", nom:"Ils piègent à mi-terrain", contre:["contre un piège à mi-terrain"] },
+  { g:"A", ico:"🎯", nom:"Ils changent sur tous les écrans", contre:["contre une défense qui change sur les écrans"] },
+  { g:"A", ico:"🎯", nom:"Ils refusent toutes nos passes", contre:["contre une défense qui refuse les passes"] },
+  { g:"A", ico:"🚧", nom:"Leur grande bloque la raquette", contre:["contre une grande qui bloque la raquette"] },
+  { g:"A", ico:"🥶", nom:"On rate nos tirs de loin", contre:["quand on rate nos tirs de loin"] },
+  { g:"A", ico:"🫳", nom:"On perd trop de ballons", contre:["quand on perd trop de ballons"] },
+  { g:"A", ico:"🏃", nom:"On court en contre-attaque", contre:["contre-attaque"] },
+  { g:"A", ico:"🔄", nom:"Nos jeux de mouvement", contre:["jeu de mouvement"] },
+  { g:"A", ico:"📍", nom:"Nos positions de base", contre:["placement de base en attaque"] },
+  // 🛡️ Défense
+  { g:"D", ico:"🛡️", nom:"Ils nous battent en 1 contre 1", contre:["défense : elles nous battent en 1 contre 1"] },
+  { g:"D", ico:"🛡️", nom:"Leur pick and roll fait mal", contre:["défense : leur pick and roll fait mal"] },
+  { g:"D", ico:"🛡️", nom:"Leur grande domine sous le panier", contre:["défense : leur grande domine sous le panier"] },
+  { g:"D", ico:"🛡️", nom:"Leur tireuse est en feu", contre:["défense : leur tireuse est en feu"] },
+  { g:"D", ico:"🛡️", nom:"Ils prennent tous les rebonds", contre:["défense : elles prennent tous les rebonds"] },
+  { g:"D", ico:"🛡️", nom:"Ils coupent dans notre dos", contre:["défense : elles coupent dans notre dos"] },
+  { g:"D", ico:"🏃", nom:"Ils courent en contre-attaque", contre:["repli défensif"] },
+  { g:"D", ico:"🧠", nom:"On défend homme à homme", contre:["notre défense : homme à homme"] },
+  { g:"D", ico:"🧠", nom:"On défend en zone", contre:["notre défense : zone"] },
+  { g:"D", ico:"🧠", nom:"On presse tout le terrain", contre:["notre défense : presse"] },
+  // ⏱️ Situations
+  { g:"S", ico:"⏱️", nom:"Fin de match serrée", contre:["fin de match"] },
+  { g:"S", ico:"↩️", nom:"Remise en jeu sous le panier", contre:["remise en jeu sous le panier"], aussi:["fdm-fond-coin"] },
+  { g:"S", ico:"↪️", nom:"Remise en jeu de côté", contre:["remise en jeu de côté"], aussi:["fdm-cote-retour","fdm-cote-lob","fdm-cote-escalier"] },
+  { g:"S", ico:"🎯", nom:"Lancers francs et entre-deux", contre:["lancers francs","entre-deux"] },
+  // 🏋️ Pratique
+  ...PLANS.map(p => ({ g:"L", ico:p.ico, nom:p.nom.replace("Pratique ", "").replace(/^./, c => c.toUpperCase()).replace(" minutes", " min").replace("Avancée", "Avancé").replace(/^De 120 min$/, "2 heures (120 min)"), plan:p })),
+  ...[["⛹️","Dribble","dribble"],["🤝","Passe","passe"],["🎯","Tir, lay-ups et lancers","tir","lay-ups","lancers francs"],["🙌","Rebond","rebond"],["🛡️","Défense","défense"],
+      ["⚔️","Attaque et 1 contre 1","attaque","un contre un","poste"],["✂️","Coupes et écrans","coupes","écrans"],["🏃","Vitesse et contre-attaque","transition"],["🔥","Défis et matchs","défis et matchs"],["💪","Condition physique","condition physique"]]
+    .map(([ico, nom, ...t]) => ({ g:"E", ico, nom, contre:t.map(x => "exercice — " + x) })),
+  ...[["1️⃣","Meneuse (1)","meneuse (1)"],["2️⃣","Arrière (2)","arrière (2)"],["3️⃣","Ailière (3)","ailière (3)"],["4️⃣","Ailière forte (4)","ailière forte (4)"],["5️⃣","Pivot (5)","pivot (5)"]]
+    .map(([ico, nom, t]) => ({ g:"O", ico, nom, contre:["exercice — " + t] }))
+];
+/* Deux écrans avec la même page : « En match » et « Pratique » (#pratique) */
+const MODES = {
+  match: { titre:"🏀 Quel est le <span>problème</span> ?", onglets:[["A","⚔️ Attaque"],["D","🛡️ Défense"],["S","⏱️ Situations"]] },
+  pratique: { titre:"🏋️ On travaille <span>quoi</span> ?", onglets:[["L","📋 Plans complets"],["E","🏀 Exercices"],["O","👤 Par position"]] }
+};
+const $ = id => document.getElementById(id);
+const pratique = () => location.hash.startsWith("#pratique");
+const ids = p => p.ids ? p.ids : p.plan ? p.plan.jeux.filter(id => JEUX[id]) : Object.keys(JEUX).filter(id => p.contre.includes(JEUX[id].contre)).concat((p.aussi || []).filter(id => JEUX[id]));
+const zone = document.getElementById("problemes");
+function afficher(g) {
+  zone.innerHTML = "";
+  document.querySelectorAll("#groupes button").forEach(b => b.classList.toggle("actif", b.dataset.g === g));
+  PROBLEMES.filter(p => p.g === g).forEach(p => {
+    const n = ids(p).length; if (!n) return;
+    const b = document.createElement("button"); b.className = "tuile";
+    b.innerHTML = `<div class="ico">${p.ico}</div><b>${p.nom}</b><small>${p.plan || pratique() ? n + " exercice" + (n > 1 ? "s" : "") : n + " jeu" + (n > 1 ? "x" : "")}</small>`;
+    b.onclick = () => entrer({ p:PROBLEMES.indexOf(p) }); zone.appendChild(b);
+  });
+  if (g === "L") { const b = document.createElement("button"); b.className = "tuile"; b.innerHTML = '<div class="ico">📅</div><b>Mes pratiques</b><small>Celles que tu as préparées</small>'; b.onclick = () => { location.href = "equipe.html#pratiques"; }; zone.appendChild(b); }
+}
+function mode() {
+  const m = MODES[pratique() ? "pratique" : "match"];
+  $("grosTitre").innerHTML = m.titre; $("cherche").value = ""; $("groupes").innerHTML = "";
+  m.onglets.forEach(([g, nom]) => { const b = document.createElement("button"); b.dataset.g = g; b.textContent = nom; b.onclick = () => { $("cherche").value = ""; afficher(g); }; $("groupes").appendChild(b); });
+  fermer(); afficher(m.onglets[0][0]); restaurer();
+}
+/* Un dessin ouvert = une étape dans l'historique : le retour du navigateur ramène à la liste. */
+function entrer(v) { history.pushState({ vue:v }, "", location.href); restaurer(); }
+function restaurer() {
+  const v = history.state && history.state.vue; if (!v) return fermer();
+  ouvrir(v.ids ? { nom:"Recherche", ids:v.ids } : PROBLEMES[v.p], v.id);
+}
+/* Change le dessin sans ajouter d'étape à l'historique */
+const charger = u => $("vue").contentWindow.location.replace(u);
+/* Recherche : sans accents, dans les dessins de l'écran où on est */
+const net = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+$("cherche").oninput = () => {
+  const mots = net($("cherche").value).split(/\s+/).filter(Boolean);
+  if (!mots.length) return afficher(MODES[pratique() ? "pratique" : "match"].onglets[0][0]);
+  document.querySelectorAll("#groupes button").forEach(b => b.classList.remove("actif"));
+  const t = Object.keys(JEUX).filter(id => /^exercice/.test(JEUX[id].contre) === pratique()).filter(id => { const x = net(JEUX[id].titre + " " + JEUX[id].contre + " " + JEUX[id].resume); return mots.every(m => x.includes(m)); });
+  zone.innerHTML = t.length ? "" : '<div class="rien">Rien trouvé. Essaie un mot plus court, ou demande à Brown.</div>';
+  t.forEach(id => { const b = document.createElement("button"); b.className = "tuile"; b.innerHTML = `<b>${JEUX[id].titre}</b><small>${JEUX[id].resume}</small>`;
+    b.onclick = () => entrer({ ids:t, id }); zone.appendChild(b); });
+};
+function ouvrir(p, choisi) {
+  document.getElementById("e1").classList.remove("on"); document.getElementById("e2").classList.add("on");
+  document.getElementById("titre").textContent = p.nom;
+  const l = document.getElementById("jeux"); l.innerHTML = ""; document.body.classList.remove("voirPlan");
+  if (p.plan) {
+    const b = document.createElement("button"); b.className = "lePlan"; b.innerHTML = "📋 Le plan complet<small>Les étapes et les minutes</small>";
+    $("plan").innerHTML = "<h2>" + p.ico + " " + p.plan.nom + "</h2>" + p.plan.texte.split("\n").map(x => "<p>" + x.replace(/^(\d\)[^:]*:|Fin :)/, "<b>$1</b>") + "</p>").join("");
+    b.onclick = () => { document.querySelectorAll("#jeux button").forEach(x => x.classList.toggle("actif", x === b)); document.body.classList.add("voirPlan"); noter(null); charger("about:blank"); };
+    l.appendChild(b); if (!choisi) b.onclick();
+  }
+  ids(p).forEach((id, k) => {
+    const b = document.createElement("button"); b.dataset.id = id;
+    b.innerHTML = JEUX[id].titre + (JEUX[id].fiche ? "<small>👥 " + JEUX[id].fiche.joueurs + " · ⏱️ " + JEUX[id].fiche.minutes + " min</small>" : "") + "<small>" + (JEUX[id].court ? "🗣️ " + JEUX[id].court : JEUX[id].resume) + "</small>";
+    b.onclick = () => montrer(id); l.appendChild(b);
+    if (!k && !p.plan && !choisi) montrer(id);
+  });
+  if (choisi) montrer(choisi);
+}
+function noter(id) { const v = history.state && history.state.vue; if (v) history.replaceState({ vue:{ ...v, id } }, "", location.href); }
+function montrer(id) {
+  noter(id);
+  document.body.classList.remove("voirPlan");
+  document.querySelectorAll("#jeux button").forEach(b => b.classList.toggle("actif", b.dataset.id === id));
+  const actif = document.querySelector("#jeux button.actif"); if (actif) actif.scrollIntoView({ block:"nearest", inline:"center" });
+  charger("jeux.html?seul&grand#" + id);
+}
+function fermer() {
+  document.body.classList.remove("plein", "voirPlan"); charger("about:blank");
+  document.getElementById("e2").classList.remove("on"); document.getElementById("e1").classList.add("on");
+}
+$("retour").onclick = () => history.state && history.state.vue ? history.back() : fermer();
+window.debutEcran = () => { if (history.state && history.state.vue) { addEventListener("popstate", () => mode(), { once:true }); history.back(); } else mode(); };
+addEventListener("popstate", restaurer); addEventListener("hashchange", mode); mode();
+/* Venu de l'accueil avec « Ma catégorie » : ouvrir le bon plan */
+addEventListener("DOMContentLoaded", () => { const n = pratique() && window.demande ? demande("prat") : null, p = n === null ? null : PLANS[n]; if (p) entrer({ p: PROBLEMES.findIndex(x => x.plan === p) }); });
+document.getElementById("dessiner").onclick = () => { const a = document.querySelector("#jeux button.actif"); location.href = "tableau.html" + (a ? "#" + a.dataset.id : ""); };
+document.getElementById("grand").onclick = () => document.body.classList.toggle("plein");
+</script>
+</body>
+</html>

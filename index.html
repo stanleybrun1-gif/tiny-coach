@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brown Assistant Coach</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brown">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07343b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+  :root { --fond:#07343b; --carte:#0f474f; --carte2:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; --orange2:#faf0c0; --vert:#3ecf8e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body { margin:0; font-family:-apple-system, system-ui, sans-serif; background:var(--fond); color:var(--texte); display:flex; flex-direction:column; height:100dvh; }
+  header { display:flex; align-items:center; gap:12px; padding:calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom:1px solid var(--bord); background:#052a30; }
+  .avatar { width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #faf0c0, #f2dc8b 55%, #c4a64a); display:grid; place-items:center; font-size:20px; }
+  .nom { font-weight:800; font-size:18px; } .nom span { color:var(--orange); }
+  .statut { font-size:12px; color:var(--doux); display:flex; align-items:center; gap:6px; }
+  .point { width:8px; height:8px; border-radius:50%; background:var(--vert); }
+  header a { margin-left:auto; padding:8px 12px; border-radius:999px; border:1px solid var(--bord); background:var(--carte); color:var(--texte); font-size:14px; text-decoration:none; white-space:nowrap; }
+  main { flex:1; display:flex; flex-direction:column; min-height:0; max-width:760px; width:100%; margin:0 auto; }
+  #chat { flex:1; overflow:auto; padding:16px 14px 8px; display:flex; flex-direction:column; gap:12px; -webkit-overflow-scrolling:touch; }
+  .accueil { text-align:center; margin:auto 0; padding:10px; }
+  .accueil .gros { font-size:46px; }
+  .accueil h1 { margin:8px 0 4px; font-size:23px; }
+  .accueil p { color:var(--doux); margin:0 0 16px; }
+  .reprendre { margin:0 0 16px; border-color:var(--orange); color:var(--orange2); }
+  .idees { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .idee { padding:10px 13px; border-radius:12px; background:var(--carte); border:1px solid var(--bord); color:var(--texte); font:inherit; font-size:15px; text-align:left; }
+  .idee:active { border-color:var(--orange); background:var(--carte2); }
+  .ligne { display:flex; gap:8px; align-items:flex-end; }
+  .ligne.moi { justify-content:flex-end; }
+  .mini { width:28px; height:28px; flex:none; border-radius:50%; background:radial-gradient(circle at 35% 30%, #faf0c0, #f2dc8b 60%, #c4a64a); display:grid; place-items:center; font-size:14px; }
+  .bulle { padding:11px 14px; border-radius:16px; max-width:86%; line-height:1.5; font-size:16px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .moi .bulle { background:#2b6a73; border-bottom-right-radius:4px; }
+  .tiny .bulle { background:var(--carte); border:1px solid var(--bord); border-bottom-left-radius:4px; }
+  .jeux { margin-top:10px; display:flex; flex-direction:column; gap:8px; white-space:normal; }
+  .jeu { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:#2a4c46; border:1px solid #8d8a5a; text-decoration:none; }
+  .jeu b { flex:1; font-size:14px; color:var(--orange2); }
+  .jeu span { padding:7px 11px; border-radius:8px; background:var(--orange); color:#1f2a12; font-weight:700; font-size:13px; white-space:nowrap; }
+  details.source { margin-top:8px; font-size:13px; color:var(--doux); white-space:normal; }
+  details.source ul { margin:6px 0 0; padding-left:18px; }
+  .saisie { padding:8px 12px 10px; }
+  .boite { display:flex; gap:8px; align-items:flex-end; background:var(--carte); border:1px solid var(--bord); border-radius:20px; padding:6px 6px 6px 14px; }
+  .boite:focus-within { border-color:var(--orange); }
+  #question { flex:1; border:0; outline:0; background:transparent; color:var(--texte); font:inherit; font-size:16px; resize:none; max-height:120px; padding:9px 0; }
+  #envoyer { width:42px; height:42px; flex:none; border-radius:50%; border:0; background:var(--orange); color:#1f2a12; font-size:20px; font-weight:800; }
+  .petit { margin-top:6px; display:flex; justify-content:space-between; gap:10px; font-size:12px; color:var(--doux); }
+  .petit button { background:none; border:0; color:var(--doux); font:inherit; text-decoration:underline; padding:0; }
+  .membre-bas { margin-top:22px; font-size:13px; color:#7fa5a7; } .membre-bas a { color:#b3cdce; }
+</style>
+</head>
+<body>
+<header>
+  <div class="avatar" style="background:none;box-shadow:none;border-radius:24%"><img src="logo.svg" alt="" style="width:100%;height:100%;display:block;border-radius:24%"></div>
+  <div>
+    <div class="nom"><span>Brown</span> Assistant Coach</div>
+    <div class="statut"><i class="point"></i><span id="statut">…</span></div>
+  </div>
+</header>
+<main>
+  <div id="chat"></div>
+  <div class="saisie">
+    <div class="boite">
+      <textarea id="question" rows="1" placeholder="Pose ta question à Brown…" enterkeyhint="send"></textarea>
+      <button id="envoyer" aria-label="Envoyer">↑</button>
+    </div>
+    <div class="petit"><span>Marche sans Internet. Brown n'invente rien : il répond avec son cahier.</span><button id="nouveau">Nouvelle discussion</button></div>
+  </div>
+</main>
+
+<script src="lecons.js"></script>
+<script src="jeux-data.js"></script>
+<script src="tiny.js"></script>
+<script src="membres.js"></script>
+<script src="menu.js"></script>
+<script src="visite.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const IDEES = [
+  "Comment attaquer une zone 2-3 ?",
+  "Comment casser une presse ?",
+  "Un plan de pratique débutant ?",
+  "C'est quoi la règle des 3 secondes ?",
+];
+let historique = JSON.parse(localStorage.getItem("tiny-poche") || "[]");
+const garder = () => localStorage.setItem("tiny-poche", JSON.stringify(historique.slice(-40)));
+$("statut").textContent = "prêt · " + LECONS.length + " leçons";
+
+function accueil() {
+  $("chat").innerHTML = `<div class="accueil"><div class="gros"><img src="logo.svg" alt="" style="width:84px;height:84px;border-radius:24%"></div><h1>Salut ${(MEMBRES.lire() || {}).nom || "coach"} !</h1>
+    <p>Choisis un bouton, ou écris-moi ta question en bas.</p>${cartesAccueil()}<p>Exemples de questions</p><div class="idees"></div><p class="membre-bas">${(MEMBRES.lire() || {}).titre || ""} · <a href="#" onclick="VISITE.ouvrir(); return false;">🎬 Visite guidée</a> · <a href="#" onclick="MEMBRES.sortir(); return false;">Changer de membre</a></p></div>`;
+  if (historique.length) { const r = document.createElement("button"); r.className = "idee reprendre"; r.textContent = "↩️ Reprendre ma dernière discussion"; r.onclick = reprendre; $("chat").querySelector(".cartes").after(r); }
+  const zone = $("chat").querySelector(".idees");
+  IDEES.forEach(t => { const b = document.createElement("button"); b.className = "idee"; b.textContent = t; b.onclick = () => envoyer(t); zone.appendChild(b); });
+}
+function ligne(qui) {
+  if ($("chat").querySelector(".accueil")) $("chat").innerHTML = "";
+  const l = document.createElement("div"); l.className = "ligne " + qui;
+  if (qui === "tiny") l.innerHTML = '<div class="mini" style="background:none;border-radius:24%"><img src="logo.svg" alt="" style="width:100%;height:100%;display:block;border-radius:24%"></div>';
+  const b = document.createElement("div"); b.className = "bulle"; l.appendChild(b);
+  $("chat").appendChild(l); return b;
+}
+function remplir(b, m) {
+  b.textContent = m.texte;
+  if (m.jeux && m.jeux.length) {
+    const z = document.createElement("div"); z.className = "jeux";
+    m.jeux.forEach(x => {
+      const a = document.createElement("a"); a.className = "jeu"; a.href = "jeux.html#" + x.id;
+      a.innerHTML = "<b></b><span>▶ Voir en 2D</span>"; a.querySelector("b").textContent = x.titre;
+      z.appendChild(a);
+    });
+    b.appendChild(z);
+  }
+  if (m.sources && m.sources.length) {
+    const d = document.createElement("details"); d.className = "source";
+    d.innerHTML = "<summary>📒 Leçon utilisée (" + m.sources.length + ")</summary><ul></ul>";
+    m.sources.forEach(s => { const li = document.createElement("li"); li.textContent = s; d.querySelector("ul").appendChild(li); });
+    b.appendChild(d);
+  }
+}
+function montrer(m) { const b = ligne(m.qui); if (m.qui === "moi") b.textContent = m.texte; else remplir(b, m); }
+const bas = () => { $("chat").scrollTop = 1e9; };
+
+function envoyer(texte) {
+  const q = (texte ?? $("question").value).trim(); if (!q) return;
+  $("question").value = ""; taille();
+  const moi = { qui: "moi", texte: q }; historique.push(moi); montrer(moi);
+  let r;
+  try { r = repondre(q); } catch (e) { r = { texte: "Oups, petit problème : " + e.message, sources: [], jeux: [] }; }
+  const m = { qui: "tiny", ...r }; historique.push(m); montrer(m);
+  sessionStorage.setItem("tiny-encours", "1"); garder(); bas();
+}
+function taille() { const t = $("question"); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+
+$("envoyer").onclick = () => envoyer();
+$("question").addEventListener("input", taille);
+$("question").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); envoyer(); } });
+$("nouveau").onclick = () => { historique = []; garder(); accueil(); };
+
+function reprendre() { $("chat").innerHTML = ""; historique.forEach(montrer); sessionStorage.setItem("tiny-encours", "1"); bas(); }
+window.debutEcran = () => { sessionStorage.removeItem("tiny-encours"); accueil(); $("chat").scrollTop = 0; };
+if (historique.length && sessionStorage.getItem("tiny-encours")) reprendre(); else accueil();
+taille();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+MEMBRES.demarrer(() => { if (!VISITE.dejaVue()) VISITE.ouvrir(() => VISITE.apprendre()); });
+</script>
+</body>
+</html>

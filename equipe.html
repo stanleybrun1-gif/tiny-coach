@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brown — les jeux de mon équipe</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; --vert:#3ecf8e; --jaune:#ffd166; --rouge:#ff8a80; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--fond); color:var(--texte); font-family:-apple-system, system-ui, sans-serif; }
+  button, select, input { font:inherit; color:inherit; } button { cursor:pointer; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+  [hidden] { display:none !important; }
+  .page { max-width:1240px; margin:0 auto; padding:16px 20px 28px; }
+  h1 { margin:0; font-size:26px; } h1 span { color:var(--orange); }
+  .haut { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  .haut input { margin-left:auto; width:min(320px, 100%); background:var(--carte); border:2px solid var(--bord); border-radius:14px; font-size:17px; padding:11px 15px; }
+  .onglets { display:flex; gap:10px; margin-bottom:14px; }
+  .onglets button { flex:1; max-width:300px; background:var(--carte); border:2px solid var(--bord); border-radius:16px; font-size:19px; font-weight:700; padding:14px; }
+  .actif { border-color:var(--orange) !important; color:var(--orange) !important; background:#2a4c46 !important; }
+  .filtre { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .filtre > span { color:var(--doux); font-size:15px; width:92px; }
+  .filtre button { background:var(--carte); border:2px solid var(--bord); border-radius:999px; padding:9px 15px; font-size:15px; font-weight:600; }
+  h2.fam { font-size:20px; margin:24px 0 2px; } .fam + p { margin:0 0 12px; color:var(--doux); font-size:15px; }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:14px; }
+  .jeu { background:var(--carte); border:2px solid var(--bord); border-radius:18px; padding:16px; text-align:left; display:flex; flex-direction:column; gap:8px; }
+  .jeu:hover, .jeu:active { border-color:var(--orange); }
+  .jeu b { font-size:18px; line-height:1.25; } .jeu small { color:var(--doux); font-size:14.5px; line-height:1.4; }
+  .bas { display:flex; gap:7px; flex-wrap:wrap; margin-top:auto; }
+  .puce { border:1px solid var(--bord); background:#07343b; border-radius:999px; padding:4px 10px; font-size:13px; font-weight:600; }
+  .niv { font-size:13.5px; color:var(--doux); align-self:center; margin-right:4px; }
+  .s1 { color:var(--rouge); } .s2 { color:var(--jaune); } .s3 { color:var(--vert); }
+  .note { background:#15535c; border-left:4px solid var(--jaune); border-radius:12px; padding:13px 16px; font-size:16px; line-height:1.45; margin-bottom:14px; }
+  .vide { text-align:center; padding:34px 16px; color:var(--doux); font-size:18px; line-height:1.5; }
+  .gros { background:var(--orange); color:#1f2a12; border:0; border-radius:14px; font-weight:700; font-size:17px; padding:13px 20px; }
+  .calme { background:#15535c; border:1px solid var(--bord); border-radius:14px; font-size:16px; padding:11px 17px; }
+  /* Un jeu ouvert */
+  .detail { display:grid; grid-template-columns:minmax(0,1fr) 370px; gap:16px; align-items:start; }
+  .detail iframe { width:100%; height:calc(100vh - 190px); min-height:520px; border:0; border-radius:16px; background:var(--carte); }
+  .cote section { background:var(--carte); border:1px solid var(--bord); border-radius:16px; padding:15px 17px; margin-bottom:12px; }
+  .cote h3 { margin:0 0 9px; font-size:17px; } .cote ol, .cote ul { margin:0; padding-left:21px; } .cote li { font-size:16px; line-height:1.45; margin-bottom:6px; }
+  .etats { display:grid; gap:8px; } .etats button { background:#15535c; border:2px solid var(--bord); border-radius:13px; padding:12px; font-size:16px; font-weight:700; text-align:left; }
+  #dGarder { width:100%; } #dEnlever { width:100%; margin-top:8px; }
+  /* Mon équipe */
+  .ajout { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:16px; } .ajout label { font-weight:700; font-size:18px; } .ajout > div { display:flex; gap:9px; flex-wrap:wrap; margin:10px 0; } .ajout small { color:var(--doux); font-size:14px; }
+  .ajout input, .ajout select, .cinq select { background:var(--fond); border:2px solid var(--bord); border-radius:12px; padding:12px; font-size:17px; } .ajout input { flex:1 1 190px; min-width:0; }
+  .cinq { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:11px; } .cinq label { background:var(--carte); border:1px solid var(--bord); border-radius:16px; padding:13px; font-weight:700; } .cinq select { width:100%; margin-top:10px; }
+  .cinq span { display:inline-grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--orange); color:#1f2a12; margin-right:9px; }
+  .athletes { display:grid; gap:8px; } .athletes > div { display:flex; gap:7px; align-items:center; background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:9px 13px; } .athletes b { flex:1; font-size:17px; min-width:0; overflow-wrap:anywhere; }
+  .athletes button { min-width:42px; height:42px; background:var(--fond); border:2px solid var(--bord); border-radius:11px; font-weight:700; color:var(--doux); } .athletes .oter { padding:0 12px; font-size:14px; margin-left:6px; }
+  /* Mes pratiques */
+  .pliste { display:grid; gap:10px; } .pcarte { background:var(--carte); border:2px solid var(--bord); border-radius:16px; padding:14px 16px; text-align:left; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .pcarte:hover { border-color:var(--orange); } .pcarte b { font-size:18px; } .pcarte small { color:var(--doux); font-size:15px; flex:1 1 100%; line-height:1.4; }
+  .pbarre { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  .pbarre input[type=date] { background:var(--carte); border:2px solid var(--bord); border-radius:12px; padding:10px 12px; font-size:17px; }
+  .total { margin-left:auto; font-size:18px; font-weight:700; color:var(--orange); }
+  .items { display:grid; gap:8px; margin-bottom:16px; }
+  .item { display:flex; gap:8px; align-items:center; background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:9px 11px; }
+  .item.fait { opacity:.62; } .item.fait .nom b { text-decoration:line-through; }
+  .item .coche { width:48px; height:48px; flex:none; font-size:24px; background:var(--fond); border:2px solid var(--bord); border-radius:12px; }
+  .item .nom { flex:1; min-width:0; text-align:left; background:none; border:0; padding:4px; } .item .nom b { display:block; font-size:17px; line-height:1.25; } .item .nom small { color:var(--doux); font-size:14px; }
+  .item .min { display:flex; align-items:center; gap:4px; font-weight:700; white-space:nowrap; }
+  .item .min button, .item .ordre button { width:36px; height:36px; background:var(--fond); border:1px solid var(--bord); border-radius:10px; font-weight:700; }
+  .item .ordre { display:flex; gap:4px; }
+  .ajouter { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:14px 16px; margin-bottom:16px; }
+  .ajouter h3 { margin:0 0 10px; font-size:18px; } .ajouter input[type=search] { width:100%; background:var(--fond); border:2px solid var(--bord); border-radius:12px; padding:11px 14px; font-size:17px; margin-bottom:10px; }
+  .choix { display:grid; gap:6px; max-height:430px; overflow:auto; margin-top:10px; }
+  .choix > div { display:flex; gap:10px; align-items:center; background:#0b3d44; border-radius:12px; padding:8px 10px; } .choix .nom { flex:1; min-width:0; text-align:left; background:none; border:0; padding:2px; } .choix .nom b { display:block; font-size:16px; } .choix .nom small { color:var(--doux); font-size:13.5px; }
+  .choix .plus { flex:none; width:46px; height:46px; font-size:22px; border-radius:12px; border:0; background:var(--orange); color:#1f2a12; font-weight:700; }
+  .vert { color:var(--vert); } textarea { width:100%; min-height:80px; background:var(--fond); color:inherit; font:inherit; font-size:16px; border:2px solid var(--bord); border-radius:12px; padding:11px; margin:8px 0 12px; }
+  @media (max-width:900px) { .detail { grid-template-columns:1fr; } .detail iframe { height:calc(100vh - 220px); height:calc(100dvh - var(--menu, 0px) - 130px); min-height:480px; } }
+  @media (max-width:560px) {
+    .page { padding:12px 12px 22px; } h1 { font-size:21px; } .haut input { margin:0; width:100%; font-size:16px; }
+    .onglets button { font-size:16px; padding:12px 8px; } .filtre > span { width:100%; } .filtre button { font-size:14px; padding:8px 12px; }
+    .item { flex-wrap:wrap; } .item .nom { flex:1 1 calc(100% - 60px); } .item .min { margin-left:auto; } .total { margin-left:0; flex:1 0 100%; }
+    .grille { grid-template-columns:1fr; gap:10px; } .onglets { gap:6px; } .onglets button { font-size:14px; padding:12px 4px; } .cinq { grid-template-columns:1fr 1fr; } .athletes > div { flex-wrap:wrap; } .athletes b { flex:1 0 100%; } .athletes .oter { margin-left:auto; } #detail h1 { flex:1; font-size:18px; } #detail .calme { font-size:14px; padding:9px 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="page" id="liste">
+  <div class="haut"><h1>📘 Les jeux de <span>mon équipe</span></h1><input id="cherche" type="search" placeholder="🔎 Chercher un jeu…" aria-label="Chercher un jeu"></div>
+  <div class="onglets"><button id="oTous">🏀 Choisir des jeux</button><button id="oCahier">📘 Mon cahier</button><button id="oPratiques">📅 Mes pratiques</button><button id="oAthletes">👥 Mon équipe</button></div>
+  <div id="filtres">
+    <div class="filtre" id="fNiveau"><span>Niveau</span></div>
+    <div class="filtre" id="fEquipe"><span>Mon équipe</span></div>
+  </div>
+  <div id="contenu"></div>
+</div>
+<div class="page" id="detail" hidden>
+  <div class="haut"><button class="calme" id="retour">◀ Retour</button><h1 id="dTitre"></h1><button class="calme" id="dessiner" style="margin-left:auto">✏️ Dessiner</button></div>
+  <div class="detail"><iframe id="vue" allow="web-share; fullscreen" title="Animation du jeu"></iframe><div class="cote" id="cote"></div></div>
+</div>
+<script src="jeux-data.js"></script>
+<script src="noms.js"></script>
+<script src="membres.js"></script>
+<script src="menu.js"></script>
+<script src="plans.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const FAMILLES = [
+  ["Mouvement libre", "🔄", "Des règles simples, et les joueuses choisissent. La meilleure base pour une équipe."],
+  ["Mouvement qui se répète", "♻️", "Le même mouvement repart d'un côté à l'autre, jusqu'au bon tir."],
+  ["Jeux rapides", "⚡", "Un jeu court, pour un tir précis contre l'homme à homme."],
+  ["Contre une zone", "🧱", "Quand ils défendent en zone."],
+  ["Contre une presse", "🔥", "Quand ils nous pressent."],
+  ["Contre-attaque", "🏃", "Courir vite après un rebond ou un panier."],
+  ["Remises en jeu", "📥", "Sous le panier et de côté."],
+  ["Fin de match", "⏱️", "Pour finir un match serré."]
+];
+const NIVEAUX = ["débutant", "apprentissage", "compétition"];
+const EQUIPES = [["petite", "🐇 Petite et rapide"], ["tireurs", "🎯 Bonnes tireuses"], ["pivot", "🗼 Bon pivot"]];
+const ETATS = ["", "🔴 À apprendre", "🟡 En cours", "🟢 Maîtrisé"];
+const NIV_ICO = { "débutant":"🟢", "apprentissage":"🟡", "compétition":"🔴" };
+const EXEMPLE = { "mv-5dehors":3, "hh-horns":2, "remise-box":2, "presse-milieu":1 };
+/* Le cahier reste sur cet appareil */
+const CLE = "tiny-cahier-jeux";
+let cahier = {}; try { cahier = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) {}
+for (const id in cahier) if (!JEUX[id]) delete cahier[id];   // un dessin supprimé ne doit rien casser
+for (const id in cahier) if (!JEUX_EQUIPE[id] || !ETATS[cahier[id]]) delete cahier[id];
+function garder() { try { localStorage.setItem(CLE, JSON.stringify(cahier)); return true; } catch (e) { return false; } }
+let niveau = "", equipe = "", exemple = false, derniereListe = "";
+const net = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+function puces(boite, liste, lire, ecrire) {
+  liste.forEach(([v, nom]) => { const b = document.createElement("button"); b.textContent = nom; b.dataset.v = v;
+    b.onclick = () => { ecrire(lire() === v ? "" : v); dessinerListe(); }; boite.appendChild(b); });
+}
+puces($("fNiveau"), NIVEAUX.map(n => [n, n[0].toUpperCase() + n.slice(1)]), () => niveau, v => niveau = v);
+puces($("fEquipe"), EQUIPES, () => equipe, v => equipe = v);
+
+function carte(id, etat) {
+  const j = JEUX[id], m = JEUX_EQUIPE[id], b = document.createElement("button"); b.className = "jeu";
+  b.innerHTML = `<b>${j.titre}</b><small>${j.resume}</small><div class="bas"><span class="niv">${NIV_ICO[m.niveau] || ""} Niveau ${m.niveau}</span>${etat ? `<span class="puce s${etat}">${ETATS[etat]}</span>` : ""}${STATS()[id] ? `<span class="puce vert">✅ ${STATS()[id].fois} pratique${STATS()[id].fois > 1 ? "s" : ""}</span>` : ""}</div>`;
+  b.onclick = () => { location.hash = id; }; return b;
+}
+function groupe(titre, texte, ids, etats) {
+  if (!ids.length) return;
+  const h = document.createElement("h2"); h.className = "fam"; h.textContent = titre; const p = document.createElement("p"); p.textContent = texte;
+  const g = document.createElement("div"); g.className = "grille"; ids.forEach(id => g.appendChild(carte(id, etats[id]))); $("contenu").append(h, p, g);
+}
+function bloc(classe, html) { const d = document.createElement("div"); d.className = classe; d.innerHTML = html; $("contenu").appendChild(d); return d; }
+
+function dessinerListe() {
+  const monCahier = location.hash === "#cahier", n = Object.keys(cahier).length;
+  const athletes = location.hash === "#athletes", pratiques = location.hash === "#pratiques" || /^#p-\d+$/.test(location.hash) || location.hash === "#p-exemple";
+  $("oTous").classList.toggle("actif", !monCahier && !athletes && !pratiques); $("oPratiques").classList.toggle("actif", pratiques); $("oAthletes").classList.toggle("actif", athletes); $("oCahier").classList.toggle("actif", monCahier);
+  $("oCahier").textContent = "📘 Mon cahier" + (n ? " (" + n + ")" : "");
+  $("filtres").hidden = $("cherche").hidden = monCahier || athletes || pratiques;
+  document.querySelectorAll(".filtre button").forEach(b => b.classList.toggle("actif", b.dataset.v === niveau || b.dataset.v === equipe));
+  $("contenu").innerHTML = "";
+  if (athletes) return dessinerAthletes();
+  if (location.hash === "#pratiques") return dessinerPratiques();
+  if (pratiques) return dessinerPratique(location.hash.slice(3));
+  if (monCahier) return dessinerCahier(n);
+  const mots = net($("cherche").value).split(/\s+/).filter(Boolean);
+  const bons = Object.keys(JEUX_EQUIPE).filter(id => { const m = JEUX_EQUIPE[id], x = net(JEUX[id].titre + " " + JEUX[id].resume + " " + JEUX[id].contre + " " + m.famille);
+    return (!niveau || m.niveau === niveau) && (!equipe || m.equipe.includes(equipe)) && mots.every(w => x.includes(w)); });
+  if (!bons.length) return bloc("vide", "Aucun jeu trouvé. Enlève un filtre ou essaie un mot plus court.");
+  FAMILLES.forEach(([f, ico, texte]) => groupe(ico + " " + f, texte, bons.filter(id => JEUX_EQUIPE[id].famille === f), cahier));
+}
+function dessinerCahier(n) {
+  if (!n && !exemple) {
+    const d = bloc("vide", "Ton cahier est vide.<br>Ouvre un jeu et touche « Je l'apprends à mon équipe ».<br><br>");
+    const a = document.createElement("button"); a.className = "gros"; a.textContent = "Choisir des jeux"; a.onclick = () => { location.hash = ""; };
+    const b = document.createElement("button"); b.className = "calme"; b.style.marginLeft = "10px"; b.textContent = "Voir un exemple"; b.onclick = () => { exemple = true; dessinerListe(); };
+    d.append(a, b); return;
+  }
+  const c = n ? cahier : EXEMPLE, ids = Object.keys(c);
+  if (!n) { const d = bloc("note", "<b>Ceci est un exemple inventé.</b> Rien n'est gardé dans ton cahier. "); const b = document.createElement("button"); b.className = "calme"; b.textContent = "Fermer l'exemple"; b.onclick = () => { exemple = false; dessinerListe(); }; d.appendChild(b); }
+  if (ids.length > 5) bloc("note", `<b>Ton cahier a ${ids.length} jeux, c'est beaucoup.</b> Pour des jeunes, une attaque de base et 2 à 4 jeux bien maîtrisés suffisent.`);
+  else if (!ids.some(id => /^Mouvement/.test(JEUX_EQUIPE[id].famille) || id === "hh-passe-va")) bloc("note", "<b>Il te manque une attaque de base.</b> Ajoute un jeu de mouvement, comme « Le cercle » ou « 5 dehors ».");
+  groupe("🟡 En cours", "On les travaille à la pratique.", ids.filter(id => c[id] === 2), c);
+  groupe("🔴 À apprendre", "Pas encore commencés.", ids.filter(id => c[id] === 1), c);
+  groupe("🟢 Maîtrisés", "Prêts pour le match.", ids.filter(id => c[id] === 3), c);
+}
+
+/* ====== Mon équipe : prénoms, positions et cinq de départ ====== */
+function dessinerAthletes(message) {
+  const d = NOMS.equipe(), z = $("contenu"); z.innerHTML = "";
+  const sauver = m => { const ok = NOMS.garder(d); dessinerAthletes(ok ? m : "Cet appareil refuse de garder les prénoms. Ils seront perdus en fermant la page."); };
+  if (NOMS.enExemple()) { const n = bloc("note", "<b>Ceci est une équipe inventée.</b> Ouvre un jeu pour voir les prénoms bouger. "); const b = document.createElement("button"); b.className = "calme"; b.textContent = "Fermer l'exemple"; b.onclick = () => { NOMS.exemple(false); dessinerAthletes(); }; n.appendChild(b); }
+  if (message) { const n = bloc("note", ""); n.setAttribute("role", "status"); n.textContent = message; }
+  const f = document.createElement("form"); f.className = "ajout";
+  f.innerHTML = '<label for="prenom">Ajouter une joueuse</label><div><input id="prenom" autocomplete="off" maxlength="30" placeholder="Prénom seulement"><select id="poste" aria-label="Position">' + NOMS.POSTES.map((p, i) => i ? `<option value="${i}">${i} · ${p}</option>` : "").join("") + '</select><button class="gros">Ajouter</button></div><small>Les prénoms restent sur cet appareil. N\'écris ni le nom de famille ni l\'école.</small>';
+  f.onsubmit = e => { e.preventDefault(); const brut = $("prenom").value, nom = NOMS.propre(brut), p = +$("poste").value; if (!nom) return;
+    if (d.joueurs.some(j => j.nom.toLowerCase() === nom.toLowerCase())) return dessinerAthletes(`Il y a déjà « ${nom} ». Ajoute une initiale, comme « ${nom.split(" ")[0]} B. ».`);
+    const id = Math.max(0, ...d.joueurs.map(j => j.id)) + 1; d.joueurs.push({ id, nom, postes: [p] }); if (!d.cinq[p]) d.cinq[p] = id;
+    sauver(nom !== brut.trim() ? `Prénom seulement : j'ai gardé « ${nom} ».` : ""); $("prenom").focus(); };
+  z.appendChild(f);
+  if (!d.joueurs.length) { const v = bloc("vide", "Écris les prénoms de ton équipe : ils apparaîtront sur les joueuses dans tous les dessins.<br><br>"); const b = document.createElement("button"); b.className = "calme"; b.textContent = "Voir un exemple"; b.onclick = () => { NOMS.exemple(true); dessinerAthletes(); }; v.appendChild(b); return; }
+  const titre = (t, s) => { const h = document.createElement("h2"); h.className = "fam"; h.textContent = t; const p = document.createElement("p"); p.textContent = s; z.append(h, p); };
+  titre("🏀 Mon cinq", "Les prénoms qu'on voit dans les dessins. Tu peux aussi toucher une joueuse sur le terrain pour la changer.");
+  const c = document.createElement("div"); c.className = "cinq";
+  for (let p = 1; p <= 5; p++) { const l = document.createElement("label"); l.innerHTML = `<span>${p}</span>${NOMS.POSTES[p]}`; const s = document.createElement("select");
+    s.add(new Option("— personne —", "")); d.joueurs.forEach(j => s.add(new Option(j.nom, j.id))); s.value = d.cinq[p] || ""; s.onchange = () => { NOMS.placer(d, p, +s.value || null); sauver(); }; l.appendChild(s); c.appendChild(l); }
+  z.appendChild(c);
+  titre("👥 Tous les athlètes", "Touche les positions que chacun peut jouer.");
+  const t = document.createElement("div"); t.className = "athletes";
+  d.joueurs.forEach(j => { const r = document.createElement("div"), b = document.createElement("b"); b.textContent = j.nom; r.appendChild(b);
+    for (let p = 1; p <= 5; p++) { const x = document.createElement("button"), oui = j.postes.includes(p); x.textContent = p; x.className = oui ? "actif" : ""; x.setAttribute("aria-pressed", oui); x.setAttribute("aria-label", j.nom + " : " + NOMS.POSTES[p]);
+      x.onclick = () => { j.postes = oui ? j.postes.filter(y => y !== p) : [...j.postes, p].sort(); sauver(); }; r.appendChild(x); }
+    const e = document.createElement("button"); e.className = "oter"; e.textContent = "Enlever"; e.setAttribute("aria-label", "Enlever " + j.nom); e.onclick = () => { d.joueurs = d.joueurs.filter(y => y !== j); for (const p in d.cinq) if (d.cinq[p] === j.id) delete d.cinq[p]; sauver(j.nom + " n'est plus dans l'équipe."); }; r.appendChild(e); t.appendChild(r); });
+  z.appendChild(t);
+}
+
+
+/* ====== Mes pratiques : planifier, cocher, historique (reste sur cet appareil) ====== */
+const CLE_P = "tiny-pratiques";
+let PR = { liste: [] }; try { PR = JSON.parse(localStorage.getItem(CLE_P)) || PR; } catch (e) {}
+if (!Array.isArray(PR.liste)) PR.liste = [];
+PR.liste.forEach(p => { p.items = (p.items || []).filter(x => JEUX[x.id]); });
+let erreurP = false, exempleP = false, rechercheP = "", sorteP = "", effacer = 0;
+function garderP() { try { localStorage.setItem(CLE_P, JSON.stringify(PR)); erreurP = false; } catch (e) { erreurP = true; } statsCache = null; }
+const auj = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const plusJours = (iso, n) => { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const MOIS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+function quand(iso, jour) { const d = new Date(iso + "T12:00"); if (isNaN(d)) return iso; return (jour ? JOURS[d.getDay()] + " " : "") + d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""); }
+const sorte = id => JEUX[id].fiche ? "ex" : JEUX_EQUIPE[id] ? "jeu" : "def";
+const SORTES = { ex: "🏋️ Exercice", jeu: "🏀 Jeu", def: "🛡️ Défense et autres" };
+const minDefaut = id => JEUX[id].fiche ? (+JEUX[id].fiche.minutes || 8) : 10;
+const total = p => p.items.reduce((t, x) => t + (+x.min || 0), 0);
+/* L'exemple inventé : jamais gardé */
+const EX_P = (() => { const a = auj(); return [
+  { n: "exemple", date: plusJours(a, 2), faite: false, note: "", items: [{ id: "ex-layup-2files", min: 8 }, { id: "ex-slalom", min: 6 }, { id: "mv-5dehors", min: 15 }, { id: "ex-j-numeros", min: 6 }] },
+  { n: "exemple", date: plusJours(a, -5), faite: true, note: "Bonne énergie. La défense recule trop vite : à revoir.", items: [{ id: "ex-layup-2files", min: 8, fait: 1 }, { id: "ex-tt-3c2", min: 8, fait: 1 }, { id: "hh-horns", min: 15, fait: 1 }, { id: "ex-j-numeros", min: 6, fait: 1 }] },
+  { n: "exemple", date: plusJours(a, -12), faite: true, note: "", items: [{ id: "ex-slalom", min: 6, fait: 1 }, { id: "ex-layup-2files", min: 8, fait: 1 }, { id: "mv-5dehors", min: 15, fait: 1 }] }
+].map(p => ({ ...p, items: p.items.filter(x => JEUX[x.id]) })); })();
+const listeP = () => exempleP && !PR.liste.length ? EX_P : PR.liste;
+let statsCache = null;
+function STATS() { if (statsCache && !exempleP) return statsCache; const s = {};
+  listeP().filter(p => p.faite).forEach(p => p.items.forEach(x => { if (!x.fait) return; const v = s[x.id] || (s[x.id] = { fois: 0, derniere: "" }); v.fois++; if (p.date > v.derniere) v.derniere = p.date; }));
+  if (!exempleP) statsCache = s; return s; }
+const dejaFait = id => { const v = STATS()[id]; return v ? `✅ fait ${v.fois} fois, en dernier le ${quand(v.derniere)}` : "jamais fait"; };
+function nouvelle(items) { const n = (PR.liste.reduce((m, p) => Math.max(m, +p.n || 0), 0)) + 1;
+  PR.liste.push({ n, date: auj(), faite: false, note: "", items: items.map(id => ({ id, min: minDefaut(id) })) }); garderP(); location.hash = "p-" + n; }
+
+function dessinerPratiques() {
+  const z = $("contenu"), L = listeP();
+  if (exempleP && !PR.liste.length) { const n = bloc("note", "<b>Ceci est un exemple inventé.</b> Rien n'est gardé. "); const b = document.createElement("button"); b.className = "calme"; b.textContent = "Fermer l'exemple"; b.onclick = () => { exempleP = false; dessinerListe(); }; n.appendChild(b); }
+  if (erreurP) bloc("note", "<b>Cet appareil refuse de garder tes pratiques.</b> Tout sera perdu en fermant la page.");
+  const t = document.createElement("div"); t.className = "pbarre";
+  const a = document.createElement("button"); a.className = "gros"; a.textContent = "➕ Nouvelle pratique"; a.onclick = () => { exempleP = false; nouvelle([]); }; t.appendChild(a);
+  (typeof PLANS !== "undefined" ? PLANS : []).forEach(pl => { const b = document.createElement("button"); b.className = "calme"; b.textContent = pl.ico + " " + pl.nom.replace("Pratique ", "Plan ").replace(" minutes", " min").replace("avancée", "avancé");
+    b.title = "Partir de ce plan"; b.onclick = () => { exempleP = false; nouvelle(pl.jeux.filter(id => JEUX[id])); }; t.appendChild(b); });
+  z.appendChild(t);
+  bloc("note", "Tes pratiques restent <b>sur cet appareil</b> : utilise toujours le même pour garder ton historique.");
+  if (!L.length) { const v = bloc("vide", "Aucune pratique pour l'instant.<br>Touche « Nouvelle pratique », ou pars d'un plan tout prêt.<br><br>"); const b = document.createElement("button"); b.className = "calme"; b.textContent = "Voir un exemple"; b.onclick = () => { exempleP = true; dessinerListe(); }; v.appendChild(b); return; }
+  const titre = (h, p) => { const x = document.createElement("h2"); x.className = "fam"; x.textContent = h; const y = document.createElement("p"); y.textContent = p; z.append(x, y); };
+  const cartes = ps => { const g = document.createElement("div"); g.className = "pliste";
+    ps.forEach(p => { const b = document.createElement("button"); b.className = "pcarte"; const nb = p.items.length, f = p.items.filter(x => x.fait).length;
+      b.innerHTML = `<b>${p.faite ? "✅" : "📅"} ${quand(p.date, true)}</b><span class="puce">${total(p)} min</span><span class="puce">${p.faite ? f + " sur " + nb + " faits" : nb + " exercice" + (nb > 1 ? "s" : "") + " et jeu" + (nb > 1 ? "x" : "")}</span><small>${p.items.slice(0, 5).map(x => JEUX[x.id].titre).join(" · ") + (nb > 5 ? " …" : "") || "Vide pour l'instant"}${p.note ? "<br>📝 " + p.note.replace(/</g, "&lt;") : ""}</small>`;
+      b.onclick = () => { location.hash = "p-" + p.n; }; g.appendChild(b); }); z.appendChild(g); };
+  const avenir = L.filter(p => !p.faite).sort((a, b) => a.date < b.date ? -1 : 1), faites = L.filter(p => p.faite).sort((a, b) => a.date < b.date ? 1 : -1);
+  if (avenir.length) { titre("📅 À faire", "Tes pratiques planifiées."); cartes(avenir); }
+  titre("📜 Historique", faites.length ? faites.length + " pratique" + (faites.length > 1 ? "s faites" : " faite") + ", de la plus récente à la plus vieille." : "Quand une pratique est finie, touche « Pratique faite » : la pratique viendra ici.");
+  if (faites.length) cartes(faites);
+  const s = STATS(), top = Object.keys(s).sort((a, b) => s[b].fois - s[a].fois).slice(0, 8);
+  if (top.length) { titre("🔁 Ce que tu fais le plus", "Pense à varier : regarde aussi « Jamais fait » quand tu ajoutes des exercices.");
+    bloc("note", top.map(id => `<b>${JEUX[id].titre}</b> : ${s[id].fois} fois (dernière le ${quand(s[id].derniere)})`).join("<br>")); }
+}
+
+function dessinerPratique(n) {
+  const ex = n === "exemple", L = listeP(), p = ex ? EX_P[0] : L.find(x => String(x.n) === n), z = $("contenu");
+  if (!p) { location.hash = "pratiques"; return; }
+  const ro = ex || (exempleP && !PR.liste.length);
+  const sauver = () => { if (!ro) garderP(); dessinerPratique(n); };
+  const haut = document.createElement("div"); haut.className = "pbarre";
+  haut.innerHTML = `<button class="calme" id="pRetour">◀ Mes pratiques</button><label>📅 <input type="date" id="pDate" value="${p.date}"${ro ? " disabled" : ""} aria-label="Date de la pratique"></label><span class="total" id="pTotal"></span>`;
+  z.appendChild(haut); $("pRetour").onclick = () => { location.hash = "pratiques"; };
+  $("pDate").onchange = e => { if (e.target.value) { p.date = e.target.value; sauver(); } };
+  if (ro) bloc("note", "<b>Exemple inventé</b> : on peut regarder, mais rien n'est gardé.");
+  if (erreurP) bloc("note", "<b>Cet appareil refuse de garder tes pratiques.</b> Tout sera perdu en fermant la page.");
+  if (p.faite) bloc("note", "<b>✅ Pratique faite le " + quand(p.date, true) + "</b>" + (p.note ? "<br>📝 " + p.note.replace(/</g, "&lt;") : ""));
+  const items = document.createElement("div"); items.className = "items"; z.appendChild(items);
+  const rendreItems = () => { items.innerHTML = ""; $("pTotal").textContent = "⏱️ " + total(p) + " min";
+    if (!p.items.length) items.innerHTML = '<div class="vide">Pratique vide. Ajoute des exercices et des jeux juste en dessous.</div>';
+    p.items.forEach((x, i) => { const r = document.createElement("div"); r.className = "item" + (x.fait ? " fait" : "");
+      const c = document.createElement("button"); c.className = "coche"; c.textContent = x.fait ? "✅" : "⬜"; c.setAttribute("aria-label", (x.fait ? "Fait : " : "Pas fait : ") + JEUX[x.id].titre); c.disabled = ro;
+      c.onclick = () => { x.fait = x.fait ? 0 : 1; sauver(); };
+      const nm = document.createElement("button"); nm.className = "nom"; nm.innerHTML = `<b>${i + 1}. ${JEUX[x.id].titre}</b><small>${SORTES[sorte(x.id)]} · ${dejaFait(x.id)}</small>`; nm.onclick = () => { location.hash = x.id; };
+      const m = document.createElement("div"); m.className = "min";
+      if (!ro) { const moins = document.createElement("button"); moins.textContent = "−"; moins.setAttribute("aria-label", "Moins de minutes"); moins.onclick = () => { x.min = Math.max(1, (+x.min || 0) - 1); sauver(); };
+        const plus = document.createElement("button"); plus.textContent = "+"; plus.setAttribute("aria-label", "Plus de minutes"); plus.onclick = () => { x.min = Math.min(90, (+x.min || 0) + 1); sauver(); };
+        m.append(moins, document.createTextNode(" " + x.min + " min "), plus); } else m.textContent = x.min + " min";
+      r.append(c, nm, m);
+      if (!ro) { const o = document.createElement("div"); o.className = "ordre";
+        [["▲", -1, "Monter"], ["▼", 1, "Descendre"]].forEach(([t, d, l]) => { const b = document.createElement("button"); b.textContent = t; b.setAttribute("aria-label", l); b.disabled = !p.items[i + d]; b.onclick = () => { const y = p.items[i + d]; p.items[i + d] = x; p.items[i] = y; sauver(); }; o.appendChild(b); });
+        const e = document.createElement("button"); e.textContent = "✕"; e.setAttribute("aria-label", "Enlever " + JEUX[x.id].titre); e.onclick = () => { p.items.splice(i, 1); sauver(); }; o.appendChild(e); r.appendChild(o); }
+      items.appendChild(r); }); };
+  rendreItems();
+  if (!ro) {
+    const a = document.createElement("div"); a.className = "ajouter";
+    a.innerHTML = '<h3>➕ Ajouter des exercices et des jeux</h3><input type="search" id="pCherche" placeholder="🔎 Chercher : rebond, zone, lay-up…" aria-label="Chercher un exercice ou un jeu"><div class="filtre" id="pSortes"></div><div class="choix" id="pChoix"></div>';
+    z.appendChild(a);
+    [["", "Tout"], ["ex", "🏋️ Exercices"], ["jeu", "🏀 Jeux"], ["def", "🛡️ Défense et autres"], ["jamais", "🆕 Jamais fait"]].forEach(([v, t]) => { const b = document.createElement("button"); b.textContent = t; b.classList.toggle("actif", sorteP === v); b.onclick = () => { sorteP = sorteP === v ? "" : v; dessinerPratique(n); }; $("pSortes").appendChild(b); });
+    const rendreChoix = () => { const mots = net(rechercheP).split(/\s+/).filter(Boolean), dans = new Set(p.items.map(x => x.id)), s = STATS();
+      const bons = Object.keys(JEUX).filter(id => !dans.has(id) && (sorteP === "jamais" ? !s[id] : !sorteP || sorte(id) === sorteP) && mots.every(w => net(JEUX[id].titre + " " + JEUX[id].resume + " " + JEUX[id].contre).includes(w)));
+      const c = $("pChoix"); c.innerHTML = ""; if (!bons.length) { c.innerHTML = '<div class="vide" style="padding:14px">Rien trouvé. Essaie un mot plus court.</div>'; return; }
+      bons.slice(0, 60).forEach(id => { const r = document.createElement("div"); const nm = document.createElement("button"); nm.className = "nom";
+        nm.innerHTML = `<b>${JEUX[id].titre}</b><small>${JEUX[id].contre} · ${minDefaut(id)} min · ${dejaFait(id)}</small>`; nm.onclick = () => { location.hash = id; };
+        const b = document.createElement("button"); b.className = "plus"; b.textContent = "+"; b.setAttribute("aria-label", "Ajouter " + JEUX[id].titre);
+        b.onclick = () => { p.items.push({ id, min: minDefaut(id) }); garderP(); rendreItems(); rendreChoix(); }; r.append(nm, b); c.appendChild(r); });
+      if (bons.length > 60) c.insertAdjacentHTML("beforeend", `<div class="vide" style="padding:10px">… et ${bons.length - 60} autres : écris un mot pour chercher.</div>`); };
+    $("pCherche").value = rechercheP; $("pCherche").oninput = e => { rechercheP = e.target.value; rendreChoix(); }; rendreChoix();
+    const fin = document.createElement("div"); fin.className = "ajouter";
+    if (!p.faite) {
+      fin.innerHTML = '<h3>🏁 Fin de la pratique</h3>Coche ce que tu as vraiment fait, puis touche « Pratique faite ».<textarea id="pNote" maxlength="400" placeholder="📝 Une note (pas obligatoire) : comment ça s\'est passé, quoi revoir…"></textarea><button class="gros" id="pFaite">✅ Pratique faite</button>';
+      z.appendChild(fin); $("pNote").value = p.note || ""; $("pNote").oninput = e => { p.note = e.target.value; garderP(); };
+      $("pFaite").onclick = () => { if (!p.items.some(x => x.fait)) p.items.forEach(x => { x.fait = 1; }); p.faite = true; garderP(); location.hash = "pratiques"; };
+    } else {
+      fin.innerHTML = '<h3>📝 Note</h3><textarea id="pNote" maxlength="400" placeholder="Comment ça s\'est passé ?"></textarea><button class="gros" id="pRefaire">🔁 Refaire cette pratique</button> <button class="calme" id="pRouvrir">Remettre « à faire »</button>';
+      z.appendChild(fin); $("pNote").value = p.note || ""; $("pNote").oninput = e => { p.note = e.target.value; garderP(); };
+      $("pRefaire").onclick = () => nouvelle(p.items.map(x => x.id));
+      $("pRouvrir").onclick = () => { p.faite = false; sauver(); };
+    }
+    const del = document.createElement("button"); del.className = "calme"; del.style.marginTop = "4px";
+    del.textContent = effacer === p.n ? "⚠️ Touche encore pour effacer pour de bon" : "🗑️ Effacer cette pratique";
+    del.onclick = () => { if (effacer === p.n) { PR.liste = PR.liste.filter(x => x !== p); effacer = 0; garderP(); location.hash = "pratiques"; } else { effacer = p.n; dessinerPratique(n); } };
+    z.appendChild(del);
+  }
+  scrollTo(0, 0);
+}
+function suiviPratique(id) {
+  const s = $("pSuivi"); if (!s) return; const v = STATS()[id], prochaine = PR.liste.filter(p => !p.faite).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  s.innerHTML = `<h3>📅 Mes pratiques</h3><p style="margin:0 0 10px">${v ? `✅ Fait <b>${v.fois} fois</b>, en dernier le ${quand(v.derniere)}` : "Jamais fait dans une pratique."}</p>`;
+  const b = document.createElement("button"); b.className = "calme"; b.style.width = "100%";
+  if (prochaine && prochaine.items.some(x => x.id === id)) { b.textContent = "✔️ Déjà dans ta pratique du " + quand(prochaine.date); b.onclick = () => { location.hash = "p-" + prochaine.n; }; }
+  else { b.textContent = prochaine ? "➕ Ajouter à ma pratique du " + quand(prochaine.date) : "➕ Nouvelle pratique avec ça";
+    b.onclick = () => { if (prochaine) { prochaine.items.push({ id, min: minDefaut(id) }); garderP(); suiviPratique(id); } else nouvelle([id]); }; }
+  s.appendChild(b);
+}
+
+/* Exercices pour apprendre le jeu + sources vérifiées (fiches du 2026-12-21) */
+function exosEtSources(c, src) {
+  let h = "";
+  const ex = ((c && c.exos) || []).filter(x => JEUX[x]);
+  if (ex.length) h += `<section><h3>🏀 Les exercices pour l'apprendre</h3><ul>${ex.map(x => `<li><a href="#${x}">${JEUX[x].titre}</a></li>`).join("")}</ul></section>`;
+  const s = (c && c.sources) || src || [];
+  if (s.length) h += `<section><h3>📚 D'où vient l'info</h3><ul>${s.map(x => `<li>${x.region ? x.region + " — " : ""}<a href="${x.url}" target="_blank" rel="noopener">${x.nom}</a></li>`).join("")}</ul></section>`;
+  return h;
+}
+function dessinerCote(id, erreur) {
+  const j = JEUX[id], m = JEUX_EQUIPE[id], c = j.complet, z = $("cote"), e = cahier[id];
+  const li = t => t.map(x => "<li>" + x + "</li>").join("");
+  if (!m) { const f = j.fiche;
+    z.innerHTML = `<section id="pSuivi"></section><section><h3>ℹ️ ${f ? "L'exercice" : "Le dessin"}</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${j.contre}</span>${f ? `<span class="puce">👥 ${f.joueurs}</span><span class="puce">${f.minutes} min</span>` : ""}</div>${j.resume}</section>` +
+      (f ? `<section><h3>⚠️ L'erreur à surveiller</h3>${f.erreur}</section><section><h3>🔧 Adapter</h3><ul><li><b>Plus facile :</b> ${f.facile}</li><li><b>Plus dur :</b> ${f.dur}</li></ul></section>` : "") +
+      (c ? `<section><h3>📏 Les règles</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${c.niveau}</span></div><ul>${li(c.regles)}</ul></section>` + (c.si && c.si.length ? `<section><h3>🔁 ${j.nous === "def" ? "Si l'attaque s'adapte" : "Si la défense s'adapte"}</h3><ul>${li(c.si)}</ul></section>` : "") + `<section><h3>🏋️ Comment l'enseigner</h3><ol>${li(c.enseigner)}</ol></section>` : "") +
+      exosEtSources(c, j.sources);
+    return suiviPratique(id); }
+  z.innerHTML = `<section id="pSuivi"></section><section id="suivi"></section>
+    <section><h3>ℹ️ Le jeu</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${m.famille}</span><span class="puce">${m.niveau}</span>${m.equipe.map(q => `<span class="puce">${EQUIPES.find(x => x[0] === q)[1]}</span>`).join("")}</div>${j.resume}</section>` +
+    (c ? `<section><h3>📏 Les règles</h3><ul>${li(c.regles)}</ul></section><section><h3>🛡️ Si la défense s'adapte</h3><ul>${li(c.si)}</ul></section><section><h3>🏋️ Comment l'enseigner</h3><ol>${li(c.enseigner)}</ol></section>` : "") +
+    exosEtSources(c);
+  const s = $("suivi");
+  if (!e) { s.innerHTML = '<button class="gros" id="dGarder">➕ Je l\'apprends à mon équipe</button>'; $("dGarder").onclick = () => noter(id, 1); }
+  else {
+    s.innerHTML = '<h3>📘 Dans ton cahier</h3><div class="etats"></div><button class="calme" id="dEnlever">Enlever du cahier</button>';
+    [1, 2, 3].forEach(k => { const b = document.createElement("button"); b.textContent = ETATS[k]; b.classList.toggle("actif", e === k); b.setAttribute("aria-pressed", e === k); b.onclick = () => noter(id, k); s.querySelector(".etats").appendChild(b); });
+    $("dEnlever").onclick = () => noter(id, 0);
+  }
+  if (erreur) s.insertAdjacentHTML("beforeend", '<p class="s1">Cet appareil refuse de garder ton cahier. Il sera perdu en fermant la page.</p>');
+  suiviPratique(id);
+}
+function noter(id, k) { if (k) cahier[id] = k; else delete cahier[id]; dessinerCote(id, !garder()); }
+
+/* Change le dessin sans ajouter d'étape à l'historique du navigateur */
+const charger = u => $("vue").contentWindow.location.replace(u);
+let deListe = false;   // on est passé par la liste : Retour = vrai retour en arrière
+function aller() {
+  const id = location.hash.slice(1), ouvert = !!JEUX[id];
+  $("liste").hidden = ouvert; $("detail").hidden = !ouvert;
+  if (!ouvert) { derniereListe = location.hash; deListe = true; charger("about:blank"); dessinerListe(); return; }
+  $("dTitre").textContent = JEUX[id].titre; charger("jeux.html?seul&grand#" + id); dessinerCote(id); scrollTo(0, 0);
+}
+$("oTous").onclick = () => { location.hash = ""; };
+$("oAthletes").onclick = () => { location.hash = "athletes"; };
+$("oCahier").onclick = () => { location.hash = "cahier"; };
+$("oPratiques").onclick = () => { location.hash = "pratiques"; };
+$("cherche").oninput = dessinerListe;
+$("retour").onclick = () => { if (deListe) history.back(); else location.hash = derniereListe; };
+$("dessiner").onclick = () => { location.href = "tableau.html" + location.hash; };
+window.debutEcran = () => { niveau = equipe = ""; exemple = false; $("cherche").value = ""; if (location.hash) location.hash = ""; else dessinerListe(); };
+addEventListener("hashchange", aller); aller();
+/* Venu de l'accueil avec « Ma catégorie » : filtrer au bon niveau */
+addEventListener("DOMContentLoaded", () => { const n = window.demande ? demande("eq") : null; if (NIVEAUX.includes(n)) { niveau = n; dessinerListe(); } });
+</script>
+</body>
+</html>

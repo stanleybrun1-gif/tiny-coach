@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brown — tableau de coach</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; --bleu:#5aa7ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, system-ui, sans-serif; background:var(--fond); color:var(--texte); }
+  header { padding:10px 24px 0; display:flex; align-items:center; gap:14px; } h1 { margin:0; font-size:22px; } h1 span { color:var(--orange); }
+  header p { margin:4px 0 0; color:var(--doux); font-size:14px; }
+  main { display:grid; grid-template-columns:260px minmax(0,1fr); gap:18px; padding:14px 24px 30px; }
+  @media (max-width:820px) { main { grid-template-columns:minmax(0,1fr); padding:6px 12px 20px; } #liste { order:2; } header { padding:8px 12px 0; } }
+  #retourJeu { background:#15535c; color:var(--texte); border:1px solid var(--bord); border-radius:12px; padding:9px 14px; font-size:16px; cursor:pointer; flex:none; }
+  #liste { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:12px; align-self:start; }
+  #liste h2 { font-size:13px; color:var(--doux); margin:8px 6px; text-transform:uppercase; letter-spacing:.5px; }
+  #liste button { display:block; width:100%; text-align:left; background:none; border:0; color:var(--texte); padding:9px 10px;
+               border-radius:9px; font-size:15px; cursor:pointer; }
+  #liste button.actif { background:#2a4c46; color:var(--orange); font-weight:700; }
+  #liste button small { display:block; color:var(--doux); font-weight:400; font-size:12px; margin-top:2px; }
+  .scene { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:14px; }
+  .titre { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .titre h2 { margin:0; font-size:20px; } .titre span { color:var(--doux); font-size:14px; }
+  /* Le plateau a une hauteur fixe : titre, terrain (prend la place qui reste), texte (hauteur réservée), boutons toujours visibles en bas */
+  .plateau { display:flex; flex-direction:column; min-width:0; height:calc(100vh - var(--menu, 0px) - 104px); height:calc(100dvh - var(--menu, 0px) - 104px); min-height:400px; }
+  .plateau > * { flex:none; }
+  .plateau > #terrain { flex:1 1 0; min-height:130px; width:100%; display:block; background:#b67c74; border-radius:10px; }
+  #bloc { overflow:auto; margin-top:8px; }
+  .texte { font-size:16px; line-height:1.4; }
+  .texte b { color:var(--orange); }
+  .commandes { display:flex; gap:8px 18px; margin-top:8px; flex-wrap:wrap; align-items:center; }
+  .commandes > div { display:flex; gap:8px; } .commandes i { font-style:normal; } .commandes button[hidden] { display:none; }
+  .attaque { background:#3a4a2a; border-left:4px solid #ffd166; border-radius:10px; padding:8px 12px; margin:6px 0 2px; font-size:16px; color:#f1ebd3; } .grand .attaque { font-size:19px; } html.large .attaque { font-size:21px; }
+  .commandes button { background:#15535c; color:var(--texte); border:1px solid var(--bord); border-radius:10px; padding:9px 14px; font-size:15px; cursor:pointer; }
+  .commandes button.principal { background:var(--orange); color:#1f2a12; border:0; font-weight:700; }
+  .titre #etapes { display:inline; color:var(--doux); font-size:14px; margin-left:auto; white-space:nowrap; }
+  .legende { display:flex; gap:16px; flex-wrap:wrap; color:var(--doux); font-size:13px; margin-top:10px; }
+  .legende i { font-style:normal; vertical-align:middle; }
+.seul header, .seul #liste, .seul .legende, .seul .titre span { display:none; }
+  .seul main { grid-template-columns:minmax(0,1fr); padding:0; } .seul .scene { border:0; padding:8px; background:transparent; }
+  .seul .plateau { height:calc(100vh - 16px); } .seul .titre { flex-wrap:nowrap; margin-bottom:4px; } .seul .titre h2 { font-size:16px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .grand .texte { font-size:19px; } .grand .attaque { font-size:18px; } .grand .commandes button { font-size:16px; padding:11px 15px; }
+  @media (max-width:700px) {
+    header p { display:none; } header h1 { font-size:17px; } .scene { padding:10px; } .plateau { min-height:380px; }
+    body:not(.seul) #contre { flex-basis:100%; font-size:13px !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; } .titre { margin-bottom:4px; }
+    #court { font-size:14.5px; padding:6px 10px !important; margin:2px 0 6px !important; }
+    .texte, .grand .texte { font-size:15px; line-height:1.35; } .attaque, .grand .attaque { font-size:14.5px; padding:6px 10px; line-height:1.3; }
+    .commandes { gap:6px; } .commandes > div { width:100%; gap:6px; }
+    .commandes .nav button { flex:1 1 auto; min-height:44px; padding:8px 6px; font-size:15px; white-space:nowrap; } .commandes .nav #debut { flex:0 0 46px; } .commandes #debut span { display:none; } .commandes .nav #lecture { flex-grow:2; }
+    .commandes .options button { flex:1 1 0; min-width:0; min-height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:4px 2px; font-size:11.5px; line-height:1.15; } .commandes .options button[hidden] { display:none; } .commandes .options i { font-size:16px; }
+    .seul .fichee .plateau { height:calc(100vh - 62px); }
+  }
+  /* Téléphone court (Safari avec ses barres) : on garde la place pour le terrain */
+  @media (max-width:700px) and (max-height:700px) { .commandes .options button { flex-direction:row; min-height:36px; gap:3px; font-size:11px; } .commandes .options i { font-size:13px; } .commandes .nav button { min-height:40px; } .seul .fichee .plateau { height:calc(100vh - 34px); } body:not(.seul) #contre { display:none; } }
+  #fiche .puces { display:flex; gap:8px; flex-wrap:wrap; }
+  #fiche .puces span { background:#15535c; border:1px solid var(--bord); border-radius:999px; padding:7px 13px; font-size:15px; font-weight:700; }
+  #fiche p { margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#15535c; font-size:15px; line-height:1.4; border-left:4px solid #ffd166; }
+  #fiche p b { display:block; font-size:13px; margin-bottom:2px; } #fiche p.f { border-color:#3ecf8e; } #fiche p.d { border-color:#ff8a7a; }
+  .scene.fichee #fiche { margin-top:12px; }
+  @media (min-width:900px) {
+    .scene.fichee { display:grid; grid-template-columns:minmax(0,1fr) 250px; column-gap:14px; align-items:start; } .scene.fichee #fiche { margin-top:0; } .scene.fichee .legende { grid-column:1 / -1; }
+    .seul .fichee #fiche { max-height:calc(100vh - 16px); overflow:auto; } .grand #fiche p { font-size:17px; }
+  }
+  /* Écran large (tableau tactile 1920 × 1080) */
+  html.large .legende { display:none; }
+  html.large main { grid-template-columns:300px minmax(0,1fr); padding:12px 18px; }
+  html.large .seul main { grid-template-columns:minmax(0,1fr); padding:0; }
+  html.large #liste { position:sticky; top:12px; max-height:calc(100vh - var(--menu, 0px) - 24px); overflow:auto; } html.large #liste button { font-size:18px; padding:12px; }
+  html.large .titre h2 { font-size:26px; } html.large .titre span, html.large #court { font-size:18px; } html.large .texte, html.large .grand .texte { font-size:24px; }
+  html.large .commandes { gap:12px; } html.large .commandes button, html.large .grand .commandes button { font-size:22px; padding:14px 26px; min-height:62px; border-radius:14px; } 
+  html.large body:not(.seul) .plateau { height:calc(100vh - var(--menu, 0px) - 124px); }
+  html.large #fiche p { font-size:17px; } html.large #choixAthlete section { width:min(620px, 100%); } html.large #choixAthlete button { font-size:22px; padding:18px; }
+  #partage { position:fixed; inset:0; z-index:21; background:#031d22cc; display:grid; place-items:center; padding:14px; } #partage[hidden], #partage [hidden] { display:none !important; }
+  #partage section { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:20px; width:min(460px, 100%); } #partage b { font-size:20px; } #partage p { color:var(--doux); font-size:16px; line-height:1.4; }
+  #partChoix { display:grid; gap:10px; margin:14px 0; } #partage button, #partage a { display:block; text-align:center; background:#15535c; color:var(--texte); border:1px solid var(--bord); border-radius:12px; padding:14px; font:inherit; font-size:18px; font-weight:700; text-decoration:none; cursor:pointer; }
+  #partage .principal { background:var(--orange); color:#1f2a12; border:0; } #fermerPartage { width:100%; } #partage progress { width:100%; height:14px; accent-color:var(--orange); }
+  html.large #partage section { width:min(620px, 100%); } html.large #partage button, html.large #partage a { font-size:22px; padding:18px; }
+  #choixAthlete { position:fixed; inset:0; z-index:20; background:#031d22cc; display:grid; place-items:center; padding:14px; } #choixAthlete[hidden] { display:none; }
+  #choixAthlete section { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:18px; width:min(440px, 100%); max-height:90vh; overflow:auto; } #choixAthlete section > b { font-size:19px; }
+  #choixAthlete div { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:14px 0; } #choixAthlete button { background:#15535c; color:var(--texte); border:1px solid var(--bord); border-radius:12px; padding:13px; font:inherit; font-size:17px; font-weight:700; cursor:pointer; }
+  #choixAthlete button.principal { background:var(--orange); color:#1f2a12; } #fermerChoix { width:100%; }
+</style>
+</head>
+<body>
+<header>
+  <button id="retourJeu" onclick="history.length > 1 ? history.back() : location.href = '/'">◀ Retour</button>
+  <h1>🏀 Les jeux dessinés de <span>Brown</span></h1>
+  <p>Choisis un jeu, puis appuie sur ▶ Lecture ou avance étape par étape.</p>
+</header>
+<div id="partage" hidden><section><b id="partTitre"></b><p id="partTexte"></p><div id="partChoix"></div><button id="fermerPartage">Fermer</button></section></div>
+<div id="choixAthlete" hidden><section><b></b><div></div><button id="fermerChoix">Fermer</button></section></div>
+<main>
+  <nav id="liste"></nav>
+  <section class="scene">
+    <div class="plateau">
+    <div class="titre"><h2 id="titre"></h2><span id="contre"></span><span id="etapes"></span></div>
+    <div id="court" style="margin:6px 0;padding:8px 12px;background:#f2dc8b22;border-left:4px solid #f2dc8b;border-radius:6px;font-weight:600"></div>
+    <svg id="terrain" viewBox="-10 -10 520 490" aria-label="Demi-terrain de basket"></svg>
+    <div id="bloc"><div class="texte" id="texte"></div><div class="attaque" id="attaque" hidden></div></div>
+    <div class="commandes">
+      <div class="nav">
+        <button id="debut" title="Recommencer" aria-label="Recommencer">⏮<span> Recommencer</span></button>
+        <button id="avant">◀ Étape</button>
+        <button id="lecture" class="principal">▶ Lecture</button>
+        <button id="apres">Étape ▶</button>
+      </div>
+      <div class="options">
+        <button id="etoiles"></button>
+        <button id="defense"></button>
+        <button id="noms"></button>
+        <button id="partager"><i>📤</i> Partager</button>
+      </div>
+    </div>
+    </div>
+    <div id="fiche" hidden></div>
+    <div class="legende">
+      <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="#f2dc8b" stroke="#fff6dc" stroke-width="2"/></svg> <i id="legAtt">nos joueuses</i></span>
+      <span><svg width="22" height="22" viewBox="0 0 22 22"><rect x="3" y="3" width="16" height="16" rx="3" fill="#07343b" stroke="#fff6dc" stroke-width="2"/></svg> <i id="legDef">défense adverse</i></span>
+      <span><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="#fff6dc" stroke-width="3"/></svg> déplacement</span>
+      <span><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="#fff6dc" stroke-width="3" stroke-dasharray="5 4"/></svg> passe</span>
+    </div>
+  </section>
+</main>
+
+<script src="jeux-data.js"></script>
+<script src="noms.js"></script>
+<script>
+/* « 3 par panier » → « 3 joueuses par panier », « 1 et plus » → « 1 joueuse et plus » (le mode garçons convertit) */
+const nbJoueuses = n => { const m = String(n).match(/^(\d+(?: (?:ou|à) \d+)?)(.*)$/); const t = m ? m[1] + (m[1] === "1" ? " joueuse" : " joueuses") + m[2] : n + " joueuses"; return typeof GENRE === "object" && GENRE.actif() ? GENRE.garcons(t) : t; };
+
+"use strict";
+if (location.search.includes("seul")) document.body.classList.add("seul");
+if (location.search.includes("grand")) document.body.classList.add("grand");
+/* ====== Calcul des positions de chaque étape (on garde ce qui ne change pas) ====== */
+function etats(jeu) {
+  const out = []; let att = {}, def = {}, ballon = 1;
+  jeu.etapes.forEach(e => {
+    att = Object.assign({}, att, e.att || {}); def = Object.assign({}, def, e.def || {});
+    if (e.ballon) ballon = e.ballon;
+    out.push({ att: JSON.parse(JSON.stringify(att)), def: JSON.parse(JSON.stringify(def)), ballon, tir: e.tir || false, texte: e.texte });
+  });
+  return out;
+}
+
+/* ====== Dessin ====== */
+const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("terrain");
+function el(nom, attrs, parent) { const e = document.createElementNS(NS, nom); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+const calqueTerrain = el("g", {});
+function demiTerrain(parent) {
+  const L = { stroke: "#fff6dc", "stroke-width": 3, fill: "none" };
+  const el2 = (n, a) => el(n, a, parent);
+  el2("rect", { x: 0, y: 0, width: 500, height: 470, fill: "#c98f86" });
+  el2("rect", { x: 170, y: 0, width: 160, height: 190, fill: "#a4635d", opacity: .85 });
+  el2("rect", { x: 0, y: 0, width: 500, height: 470, ...L });
+  el2("rect", { x: 170, y: 0, width: 160, height: 190, ...L });
+  el2("circle", { cx: 250, cy: 190, r: 60, ...L });
+  el2("path", { d: "M30 0 L30 73 A221 221 0 0 0 470 73 L470 0", ...L });
+  el2("path", { d: "M210 52 A40 40 0 0 0 290 52", ...L });
+  el2("path", { d: "M190 470 A60 60 0 0 1 310 470", ...L });
+  el2("line", { x1: 220, y1: 38, x2: 280, y2: 38, stroke: "#fff6dc", "stroke-width": 5 });
+  el2("circle", { cx: 250, cy: 52, r: 9, fill: "none", stroke: "#f2dc8b", "stroke-width": 3 });
+}
+function dessinerTerrain(complet) {
+  calqueTerrain.innerHTML = "";
+  demiTerrain(el("g", {}, calqueTerrain));
+  if (complet) demiTerrain(el("g", { transform: "translate(0,940) scale(1,-1)" }, calqueTerrain));
+  svg.setAttribute("viewBox", complet ? "-10 -10 520 985" : "-10 -10 520 490");
+}
+function terrain() {
+  const L = { stroke: "#fff6dc", "stroke-width": 3, fill: "none" };
+  if (true) { dessinerTerrain(false); }
+  else {
+  el("rect", { x: 0, y: 0, width: 500, height: 470, fill: "#c98f86" });
+  el("rect", { x: 170, y: 0, width: 160, height: 190, fill: "#a4635d", opacity: .85 });
+  el("rect", { x: 0, y: 0, width: 500, height: 470, ...L });
+  el("rect", { x: 170, y: 0, width: 160, height: 190, ...L });
+  el("circle", { cx: 250, cy: 190, r: 60, ...L });
+  el("path", { d: "M30 0 L30 73 A221 221 0 0 0 470 73 L470 0", ...L });
+  el("path", { d: "M210 52 A40 40 0 0 0 290 52", ...L });
+  el("path", { d: "M190 470 A60 60 0 0 1 310 470", ...L });
+  el("line", { x1: 220, y1: 38, x2: 280, y2: 38, stroke: "#fff6dc", "stroke-width": 5 });
+  el("circle", { cx: 250, cy: 52, r: 9, fill: "none", stroke: "#f2dc8b", "stroke-width": 3 });
+  }
+  const defs = el("defs", {});
+  const m = el("marker", { id: "fleche", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0 0 L10 5 L0 10 z", fill: "#fff6dc" }, m);
+}
+terrain();
+const calqueCones = el("g", {}), calqueFleches = el("g", {}), calqueDef = el("g", {}), calqueAtt = el("g", {}), calqueEtoiles = el("g", {});
+const ballon = el("circle", { r: 8, fill: "#e8661d", stroke: "#3a1a05", "stroke-width": 2 });
+/* Écran large : le terrain complet est couché (on attaque à droite). Tout le dessin va dans « monde », qu'on tourne. */
+const monde = el("g", {}); [...svg.children].forEach(c => { if (c !== monde && c.tagName !== "defs") monde.appendChild(c); });
+let couche = false, forcerCouche = false, taille = 1;   // forcerCouche : pour la vidéo, le terrain complet est couché
+
+const pions = {};
+function pion(id, estDef) {
+  const g = el("g", {}, estDef ? calqueDef : calqueAtt);
+  if (estDef) el("rect", { x: -15, y: -15, width: 30, height: 30, rx: 5, fill: "#07343b", stroke: "#fff6dc", "stroke-width": 2.5 }, g);
+  else el("circle", { r: 16, fill: "#f2dc8b", stroke: "#fff6dc", "stroke-width": 3 }, g);
+  const t = el("text", { "text-anchor": "middle", y: 6, "font-size": estDef ? 14 : 17, "font-weight": 800, fill: estDef ? "#fff6dc" : "#1f2a12",
+                          "font-family": "-apple-system, system-ui, sans-serif" }, g);
+  t.textContent = id;
+  { const n = NOMS.nom(id, JEUX[jeuId]); if (n) { const e = el("text", { class: "prenom", "text-anchor": "middle", y: estDef ? ((JEUX[jeuId].nomsDessous || []).includes(id) ? 36 : -21) : JEUX[jeuId].terrain === "complet" ? 38 : 32, "font-size": JEUX[jeuId].terrain === "complet" ? 23 : 16, "font-weight": 800, fill: "#07343b", stroke: "#fff6dc", "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round", "font-family": "-apple-system, system-ui, sans-serif" }, g); e.textContent = NOMS.court(n); } }
+  if (NOMS.equipe().joueurs.length && (JEUX[jeuId].nous === "def") === estDef && /^X?[1-5]$/.test(id)) { g.style.cursor = "pointer"; g.onclick = () => choisirAthlete(id); }
+  return g;
+}
+function placer(g, p) { g.setAttribute("transform", `translate(${p[0]},${p[1]})` + (couche ? " rotate(-90)" : "") + (taille !== 1 ? ` scale(${taille})` : "")); }
+function placerBallon(p) { ballon.setAttribute("r", 8 * taille); ballon.setAttribute("cx", p[0] + (couche ? -13 : 13) * taille); ballon.setAttribute("cy", p[1] - 13 * taille); }
+
+const ou = (s, id) => s.att[id] || s.def[id];   // le ballon peut être à une défenseuse
+const cible = s => s.tir === "bas" ? [PANIER[0], 940 - PANIER[1]] : PANIER;   // tir:"bas" = panier du bas (terrain complet)
+const anneau = s => { const c = cible(s); return [c[0] + (couche ? 13 : -13) * taille, c[1] + 13 * taille]; };
+
+function fleches(avant, apres) {
+  calqueFleches.innerHTML = "";
+  if (!avant) return;
+  for (const k in apres.att) {
+    const a = avant.att[k], b = apres.att[k];
+    if (a && (a[0] !== b[0] || a[1] !== b[1]))
+      el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#fff6dc", "stroke-width": 3.5, "marker-end": "url(#fleche)", opacity: .9 }, calqueFleches);
+  }
+  if (avant.ballon !== apres.ballon) {
+    const a = avant.tir ? cible(avant) : ou(apres, avant.ballon), b = ou(apres, apres.ballon);
+    el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#fff6dc", "stroke-width": 3.5, "stroke-dasharray": "9 7", "marker-end": "url(#fleche)" }, calqueFleches);
+  }
+  if (apres.tir) { const b = ou(apres, apres.ballon);
+    el("line", { x1: b[0], y1: b[1], x2: cible(apres)[0], y2: cible(apres)[1], stroke: "#ffd166", "stroke-width": 3, "stroke-dasharray": "3 6", "marker-end": "url(#fleche)" }, calqueFleches); }
+}
+
+/* ====== Lecture ====== */
+let jeuId = null, E = [], i = 0, anim = null, enLecture = false;
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const doux = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+function afficherFixe(k) {
+  const s = E[k];
+  for (const id in s.att) placer(pions[id], s.att[id]);
+  for (const id in s.def) placer(pions[id], s.def[id]);
+  placerBallon(s.tir ? anneau(s) : ou(s, s.ballon));
+  fleches(E[k - 1], s);
+  document.getElementById("texte").innerHTML = NOMS.texte(s.texte, JEUX[jeuId]);
+  document.getElementById("etapes").textContent = `Étape ${k + 1} sur ${E.length}`;
+  etoiles(k);
+}
+function animerVers(k, fini) {
+  const a = E[k - 1], b = E[k], t0 = performance.now(), D = 1600;
+  fleches(a, b); document.getElementById("texte").innerHTML = NOMS.texte(b.texte, JEUX[jeuId]); calqueEtoiles.innerHTML = "";
+  document.getElementById("etapes").textContent = `Étape ${k + 1} sur ${E.length}`;
+  cancelAnimationFrame(anim);
+  (function boucle(now) {
+    const p = Math.min(1, (now - t0) / D), m = doux(Math.min(1, p / .6)), q = doux(Math.max(0, (p - .6) / .4));
+    const pos = {};
+    /* La défense réagit au ballon : sur une passe ou un tir elle bouge pendant que le ballon est en l'air ;
+       après un tir elle va au rebond avec le ballon ; sinon elle suit son attaquante avec un petit retard. */
+    const md = a.tir ? doux(p) : (a.ballon !== b.ballon || b.tir) ? q : doux(Math.min(1, Math.max(0, (p - .15) / .6)));
+    for (const id in b.att) { pos[id] = lerp(a.att[id] || b.att[id], b.att[id], m); placer(pions[id], pos[id]); }
+    for (const id in b.def) { pos[id] = lerp(a.def[id] || b.def[id], b.def[id], md); placer(pions[id], pos[id]); }
+    let bp = pos[a.ballon];
+    if (a.ballon !== b.ballon) bp = q > 0 ? lerp(pos[a.ballon], pos[b.ballon], q) : pos[a.ballon];
+    if (a.tir) bp = lerp(anneau(a), pos[b.ballon], b.tir ? m : doux(p));   // après un tir, le ballon repart du panier
+    if (b.tir && p > .6) bp = lerp(pos[b.ballon], anneau(b), q);
+    placerBallon(bp);
+    if (p < 1) anim = requestAnimationFrame(boucle); else { etoiles(k); fini && fini(); }
+  })(t0);
+}
+function aller(k, anime) {
+  if (k < 0 || k >= E.length) return;
+  if (anime && k === i + 1) { i = k; animerVers(k, () => { if (enLecture) setTimeout(suivant, 700); }); }
+  else { i = k; cancelAnimationFrame(anim); afficherFixe(k); }
+}
+function suivant() { if (!enLecture) return; if (i + 1 < E.length) aller(i + 1, true); else arreter(); }
+function arreter() { enLecture = false; document.getElementById("lecture").textContent = "▶ Lecture"; }
+
+/* Hauteur réservée au texte : celle de l'étape la plus longue, pour que les boutons ne bougent pas pendant la lecture. */
+function reserver() {
+  const z = document.getElementById("bloc"), t = document.getElementById("texte"), a = document.getElementById("attaque"), garde = [t.innerHTML, a.innerHTML, a.hidden];
+  z.style.height = "auto"; let max = 0;
+  E.forEach((e, k) => { const L = avecEtoiles && libres(k); t.innerHTML = NOMS.texte(e.texte, JEUX[jeuId]); a.hidden = !(L && L.texte); a.innerHTML = a.hidden ? "" : "⭐ " + NOMS.texte(L.texte, JEUX[jeuId]); max = Math.max(max, z.scrollHeight); });
+  [t.innerHTML, a.innerHTML, a.hidden] = garde;
+  z.style.height = Math.ceil(Math.min(max, (h => h < 520 ? 88 : h * .34)(document.querySelector(".plateau").clientHeight))) + "px";
+}
+/* Terrain complet : debout ou couché, selon ce qui donne le plus grand dessin ; les pions grossissent si le dessin est petit. */
+function mesure(l, h) {
+  const complet = JEUX[jeuId].terrain === "complet"; if (forcerCouche) return { couche: complet, taille: 1 };
+  const r = svg.getBoundingClientRect(); if (!complet) { const p = Math.min(r.width / l, r.height / h); return { couche: false, taille: p > 0 ? Math.round(Math.min(1.35, Math.max(1, 19 / (32 * p))) * 100) / 100 : 1 }; }
+  const debout = Math.min(r.width / l, r.height / h), allonge = Math.min(r.width / h, r.height / l), c = ecranLarge() || allonge > debout, px = c ? allonge : debout;
+  return { couche: c, taille: px > 0 ? Math.round(Math.min(1.45, Math.max(1, 24 / (32 * px))) * 100) / 100 : 1 };
+}
+
+function choisir(id) {
+  if (!JEUX[id]) id = Object.keys(JEUX)[0];
+  jeuId = id; arreter(); const j = JEUX[id]; E = etats(j);
+  const nousDef = j.nous === "def";
+  boutonDefense(); boutonEtoiles();
+  document.getElementById("titre").textContent = j.titre + (nousDef ? " — 🛡️ nous = carrés foncés" : "");
+  document.getElementById("legAtt").textContent = nousDef ? "l'autre équipe" : "nos joueuses";
+  document.getElementById("legDef").textContent = nousDef ? "nous (en défense)" : "défense adverse";
+  document.getElementById("contre").textContent = j.contre + " — " + j.resume;
+  { const c = document.getElementById("court"); c.textContent = j.court ? (/^(exercice|jeu de mouvement)/.test(j.contre) ? "🗣️ À dire : " : "🗣️ Au temps mort : ") + NOMS.texte(j.court, j).replace(/<\/?b>/g, "") : ""; c.style.display = j.court ? "" : "none"; }
+  { const f = j.fiche, z = document.getElementById("fiche"); z.hidden = !f; z.parentNode.classList.toggle("fichee", !!f);
+    z.innerHTML = f ? `<div class="puces"><span>👥 ${nbJoueuses(f.joueurs)}</span><span>⏱️ ${f.minutes} min</span></div><p><b>👀 À surveiller</b>${f.erreur}</p><p class="f"><b>🟢 Plus facile</b>${f.facile}</p><p class="d"><b>🔴 Plus difficile</b>${f.dur}</p>` : ""; }
+  reserver();
+  dessinerTerrain(j.terrain === "complet");
+  { /* Remises en jeu : on élargit le cadre pour voir en entier le joueur derrière la ligne */
+    const P = E.flatMap(e => [...Object.values(e.att), ...Object.values(e.def)]), v = svg.getAttribute("viewBox").split(" ").map(Number);
+    const g = Math.min(v[0], ...P.map(p => p[0] - 30)), h = Math.min(v[1], ...P.map(p => p[1] - 24)), dr = Math.max(v[0] + v[2], ...P.map(p => p[0] + 30)), b = Math.max(v[1] + v[3], ...P.map(p => p[1] + 48));
+    { const m = mesure(dr - g, b - h); couche = m.couche; taille = m.taille; } document.body.classList.toggle("couche", couche);
+    monde.setAttribute("transform", couche ? "translate(940,0) rotate(90)" : "");
+    svg.setAttribute("viewBox", (couche ? [940 - b, g, b - h, dr - g] : [g, h, dr - g, b - h]).join(" ")); }
+  calqueAtt.innerHTML = ""; calqueDef.innerHTML = ""; calqueCones.innerHTML = "";
+  (j.cones || []).forEach(c => el("path", { d: `M${c[0]} ${c[1] - 11} L${c[0] + 9} ${c[1] + 7} L${c[0] - 9} ${c[1] + 7} Z`, fill: "#ff7b00", stroke: "#fff6dc", "stroke-width": 2 }, calqueCones));
+  for (const k in E[0].att) pions[k] = pion(k, false);
+  for (const k in E[0].def) pions[k] = pion(k, true);
+  monde.insertBefore(nousDef ? calqueDef : calqueAtt, ballon);   // nos joueurs (et leurs prénoms) toujours au-dessus
+  monde.insertBefore(calqueEtoiles, ballon);
+  document.querySelectorAll("#liste button").forEach(b => b.classList.toggle("actif", b.dataset.id === id));
+  if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+  aller(0, false);
+}
+
+/* Liste des jeux, groupés par situation */
+const nav = document.getElementById("liste"), groupes = {};
+for (const id in JEUX) (groupes[JEUX[id].contre] = groupes[JEUX[id].contre] || []).push(id);
+for (const g in groupes) {
+  const h = document.createElement("h2"); h.textContent = g; nav.appendChild(h);
+  groupes[g].forEach(id => { const b = document.createElement("button"); b.dataset.id = id;
+    b.innerHTML = JEUX[id].titre + "<small>" + JEUX[id].etapes.length + " étapes</small>"; b.onclick = () => choisir(id); nav.appendChild(b); });
+}
+document.getElementById("debut").onclick = () => { arreter(); aller(0, false); };
+document.getElementById("avant").onclick = () => { arreter(); aller(i - 1, false); };
+document.getElementById("apres").onclick = () => { arreter(); aller(i + 1, true); };
+document.getElementById("lecture").onclick = () => {
+  if (enLecture) return arreter();
+  enLecture = true; document.getElementById("lecture").textContent = "⏸ Pause";
+  if (i + 1 >= E.length) aller(0, false);
+  setTimeout(suivant, 300);
+};
+/* ====== ⭐ Quand attaquer : les joueuses libres à chaque étape ======
+   Dessins avec défense : calculé (aucune défenseuse à moins de 60, à portée du panier). Jeux sans défense : champ « attaque » écrit à la main. */
+let avecEtoiles = true; try { avecEtoiles = localStorage.getItem("tiny-etoiles") !== "0"; } catch (e) {}
+const loin = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function libres(k) {
+  const j = JEUX[jeuId], s = E[k], main = (j.etapes[k] || {}).attaque;
+  if (j.fiche || j.nous === "def") return null;
+  if (main) return { qui: main.qui, gros: s.tir ? [s.ballon] : [], texte: main.texte };
+  if (s.tir) return { qui: [], gros: [String(s.ballon)], texte: "" };
+  const D = Object.values(s.def); if (!D.length) return null;
+  /* 1) celle qui reçoit le ballon à l'étape suivante ; 2) celle qui va tirer ; 3) une joueuse que sa défenseuse vient de lâcher */
+  const c = cible(s), apres = E[k + 1], avant = E[k - 1], qui = [], gros = [];
+  const dmin = (st, id) => st && st.att[id] ? Math.min(...Object.values(st.def).map(x => loin(st.att[id], x))) : 0;
+  if (k > 0 && apres && String(apres.ballon) !== String(s.ballon) && s.att[apres.ballon]) qui.push(String(apres.ballon));
+  if (apres && apres.tir && String(apres.ballon) === String(s.ballon)) gros.push(String(s.ballon));
+  if (avant) for (const id in s.att) { if (qui.includes(String(id)) || String(id) === String(s.ballon) || loin(s.att[id], c) > 250) continue;
+    const d = dmin(s, id); if (d >= 100 && d - dmin(avant, id) >= 30) qui.push(String(id)); }
+  const b = n => "<b>" + n + "</b>", liste = l => l.map(b).join(l.length > 2 ? ", " : " et ").replace(/, ([^,]*)$/, " et $1");
+  let t = [];
+  if (gros.length) t.push(b(gros[0]) + " a le ballon et de l'espace : elle peut tirer ou attaquer le panier.");
+  if (qui.length) t.push(liste(qui) + (qui.length > 1 ? " sont libres : on peut leur passer." : " est libre : on peut lui passer."));
+  if (!qui.length && !gros.length) return null;
+  return { qui, gros, texte: t.join(" ") };
+}
+function etoile(p, grand) {
+  const g = el("g", {}, calqueEtoiles); placer(g, p); const r = grand ? 13 : 10, pts = [];
+  for (let n = 0; n < 10; n++) { const a = -Math.PI / 2 + n * Math.PI / 5, q = n % 2 ? r * .45 : r; pts.push((18 + q * Math.cos(a)).toFixed(1) + "," + (-18 + q * Math.sin(a)).toFixed(1)); }
+  el("polygon", { points: pts.join(" "), fill: "#ffd166", stroke: "#07343b", "stroke-width": 2, "stroke-linejoin": "round" }, g);
+}
+function etoiles(k) {
+  calqueEtoiles.innerHTML = ""; const z = document.getElementById("attaque"); z.innerHTML = ""; z.hidden = true;
+  const L = avecEtoiles && libres(k); if (!L) return; const s = E[k];
+  L.qui.forEach(id => { if (s.att[id] && !L.gros.map(String).includes(String(id))) etoile(s.att[id], false); });
+  L.gros.forEach(id => { if (s.att[id]) etoile(s.att[id], true); });
+  if (L.texte) { z.innerHTML = "⭐ " + NOMS.texte(L.texte, JEUX[jeuId]); z.hidden = false; }
+}
+function boutonEtoiles() {
+  const j = JEUX[jeuId], b = document.getElementById("etoiles"), utile = !j.fiche && j.nous !== "def" && E.some((x, k) => libres(k));
+  b.hidden = !utile; b.innerHTML = "<i>⭐</i> " + (avecEtoiles ? "Sans étoiles" : "Quand attaquer"); b.setAttribute("aria-pressed", avecEtoiles);
+  b.onclick = () => { avecEtoiles = !avecEtoiles; try { localStorage.setItem("tiny-etoiles", avecEtoiles ? "1" : "0"); } catch (e) {} redessiner(); };
+}
+/* ====== Avec ou sans défense : voir seulement nos joueuses bouger ====== */
+let sansDef = false; try { sansDef = localStorage.getItem("tiny-sans-defense") === "1"; } catch (e) {}
+function boutonDefense() {
+  const j = JEUX[jeuId], b = document.getElementById("defense"), utile = j.nous !== "def" && Object.keys(etats(j)[0].def).length > 0;
+  b.hidden = !utile; const cache = utile && sansDef;
+  if (cache) calqueDef.setAttribute("visibility", "hidden"); else calqueDef.removeAttribute("visibility");
+  b.innerHTML = cache ? "<i>🛡️</i> Avec défense" : "<i>👁️</i> Sans défense";
+  b.setAttribute("aria-pressed", cache);
+  b.onclick = () => { sansDef = !sansDef; try { localStorage.setItem("tiny-sans-defense", sansDef ? "1" : "0"); } catch (e) {} boutonDefense(); };
+}
+/* ====== Prénoms des athlètes (noms.js) ====== */
+function redessiner() { const k = i; choisir(jeuId); aller(k, false); boutonNoms(); }
+function boutonNoms() {
+  const d = NOMS.equipe(), b = document.getElementById("noms");
+  b.innerHTML = d.joueurs.length && d.afficher ? "<i>🔢</i> Numéros" : "<i>👤</i> Prénoms";
+  b.onclick = () => { if (!d.joueurs.length) { window.top.location.href = "equipe.html#athletes"; return; } d.afficher = !d.afficher; NOMS.garder(d); arreter(); redessiner(); };
+}
+function choisirAthlete(pion) {
+  arreter(); const poste = pion.replace("X", ""), d = NOMS.equipe(), f = document.getElementById("choixAthlete"), z = f.querySelector("div");
+  f.querySelector("b").textContent = "Qui joue " + poste + " (" + NOMS.POSTES[poste].toLowerCase() + ") ?"; z.innerHTML = "";
+  d.joueurs.forEach(j => { const b = document.createElement("button"), p = Object.keys(d.cinq).find(x => d.cinq[x] === j.id); b.textContent = j.nom + (p ? " · " + p : "");
+    b.classList.toggle("principal", p === poste); b.onclick = () => { NOMS.placer(d, poste, j.id); d.afficher = true; NOMS.garder(d); f.hidden = true; redessiner(); }; z.appendChild(b); });
+  f.hidden = false;
+}
+document.getElementById("fermerChoix").onclick = () => { document.getElementById("choixAthlete").hidden = true; };
+boutonNoms();
+/* ====== Partager : une vidéo de l'animation, faite dans l'appareil, sans Internet ====== */
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+let filmEnCours = false;
+function fenetrePartage(titre, texte, boutons) {
+  const f = document.getElementById("partage"), z = document.getElementById("partChoix");
+  document.getElementById("partTitre").textContent = titre; document.getElementById("partTexte").innerHTML = texte; z.innerHTML = "";
+  boutons.forEach(b => z.appendChild(b)); f.hidden = false;
+  document.getElementById("fermerPartage").hidden = filmEnCours;
+}
+function bouton(txt, fn, principal) { const b = document.createElement("button"); b.textContent = txt; b.onclick = fn; if (principal) b.className = "principal"; return b; }
+function ouvrirPartage() {
+  arreter();
+  const ok = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream;
+  if (!ok) return fenetrePartage("📤 Partager", "Cet appareil ne sait pas faire de vidéo. Essaie avec un autre navigateur (Safari ou Chrome à jour).", []);
+  const avecNoms = NOMS.equipe().joueurs.length && NOMS.equipe().afficher;
+  const duree = Math.round(1.2 + (E.length - 1) * 2.9 + .6);
+  const t = `Je fais une vidéo du jeu, du début à la fin (environ ${duree} secondes). Ensuite tu pourras l'envoyer.`;
+  fenetrePartage("📤 Partager « " + JEUX[jeuId].titre + " »", t + (avecNoms ? "<br><br>La vidéo sortira de l'appareil : prénoms seulement, jamais de nom de famille." : ""),
+    avecNoms ? [bouton("👤 Avec les prénoms", () => filmer(false), true), bouton("🔢 Avec les numéros", () => filmer(true))] : [bouton("🎬 Faire la vidéo", () => filmer(true), true)]);
+}
+async function filmer(sansNoms) {
+  if (filmEnCours) return; filmEnCours = true;
+  const j = JEUX[jeuId], barre = document.createElement("progress"); barre.max = E.length; barre.value = 0;
+  fenetrePartage("🎬 Je fais la vidéo…", "Ne touche à rien, le jeu joue tout seul.", [barre]);
+  document.getElementById("partage").style.background = "transparent"; document.querySelector("#partage section").style.cssText = "position:fixed; bottom:12px; right:12px; width:min(360px, 92vw); opacity:.95";
+  NOMS.masquer(sansNoms); forcerCouche = true; choisir(jeuId); aller(0, false);
+  const vb = svg.viewBox.baseVal, W = couche ? 1920 : 1080, TH = Math.round(Math.min(1000, W * vb.height / vb.width)), TW = Math.round(TH * vb.width / vb.height);
+  const HAUT = 120, BAS = 210, H = (HAUT + TH + BAS) & ~1, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), police = "-apple-system, system-ui, sans-serif";
+  const type = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"].find(x => MediaRecorder.isTypeSupported(x)) || "";
+  let rec; try { rec = new MediaRecorder(c.captureStream(30), type ? { mimeType: type, videoBitsPerSecond: 4000000 } : {}); }
+  catch (e) { finFilm(); return fenetrePartage("📤 Partager", "Cet appareil ne sait pas faire de vidéo.", []); }
+  const morceaux = []; rec.ondataavailable = e => { if (e.data && e.data.size) morceaux.push(e.data); };
+  let img = null, charge = false, fini = false;
+  const lignes = (t, max) => { const L = []; let l = ""; for (const m of t.split(/\s+/)) { const e = l ? l + " " + m : m; if (g.measureText(e).width > max && l) { L.push(l); l = m; } else l = e; } if (l) L.push(l); return L; };
+  function image() {
+    if (charge) return; charge = true;
+    const s = new XMLSerializer().serializeToString(svg).replace("<svg", `<svg width="${TW}" height="${TH}"`).replace(/ style="[^"]*"/, "");
+    const u = URL.createObjectURL(new Blob([s], { type: "image/svg+xml" })), im = new Image();
+    im.onload = () => { img = im; charge = false; URL.revokeObjectURL(u); }; im.onerror = () => { charge = false; URL.revokeObjectURL(u); }; im.src = u;
+  }
+  function peindre() {
+    g.fillStyle = "#07343b"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#f1ebd3"; g.font = `800 44px ${police}`; g.textBaseline = "middle"; g.fillText(lignes(j.titre, W - 80)[0], 40, 62);
+    g.fillStyle = "#b67c74"; g.beginPath(); g.roundRect ? g.roundRect((W - TW) / 2, HAUT, TW, TH, 18) : g.rect((W - TW) / 2, HAUT, TW, TH); g.fill();
+    if (img) g.drawImage(img, (W - TW) / 2, HAUT, TW, TH);
+    g.fillStyle = "#f2dc8b"; g.font = `700 26px ${police}`; g.fillText(document.getElementById("etapes").textContent, 40, HAUT + TH + 40);
+    g.fillStyle = "#f1ebd3"; g.font = `600 34px ${police}`;
+    lignes(document.getElementById("texte").textContent, W - 80).slice(0, 3).forEach((l, n) => g.fillText(l, 40, HAUT + TH + 88 + n * 44));
+    g.fillStyle = "#b3cdce"; g.font = `600 20px ${police}`; g.textAlign = "right"; g.fillText("🏀 Brown", W - 30, 62); g.textAlign = "left";
+  }
+  (function boucle() { if (fini) return; image(); peindre(); requestAnimationFrame(boucle); })();
+  await attendre(400); rec.start(500); await attendre(1200);
+  for (let k = 1; k < E.length; k++) { await new Promise(r => { i = k; animerVers(k, r); }); barre.value = k; await attendre(1300); }
+  await attendre(600); fini = true;
+  await new Promise(r => { rec.onstop = r; rec.stop(); });
+  finFilm(sansNoms);
+  const mime = (rec.mimeType || type || "video/webm").split(";")[0], ext = mime.includes("mp4") ? "mp4" : "webm";
+  const nom = "Brown - " + j.titre.replace(/[\\/:*?"<>|]/g, "").slice(0, 60) + "." + ext, fichier = new File(morceaux, nom, { type: mime });
+  const url = URL.createObjectURL(fichier), boutons = [];
+  if (navigator.canShare && navigator.canShare({ files: [fichier] }))
+    boutons.push(bouton("📤 Envoyer", async () => { try { await navigator.share({ files: [fichier], title: j.titre }); } catch (e) { if (e.name !== "AbortError") document.getElementById("partTexte").textContent = "L'envoi n'a pas marché. Utilise « Enregistrer la vidéo »."; } }, true));
+  const a = document.createElement("a"); a.href = url; a.download = nom; a.textContent = "💾 Enregistrer la vidéo"; if (!boutons.length) a.className = "principal"; boutons.push(a);
+  const v = document.createElement("video"); v.src = url; v.controls = true; v.muted = true; v.playsInline = true; v.style.cssText = "width:100%; max-height:38vh; border-radius:12px; background:#000";
+  fenetrePartage("✅ La vidéo est prête", `${Math.round(fichier.size / 1e5) / 10} Mo · ${ext.toUpperCase()}`, [v, ...boutons]);
+}
+function finFilm() {
+  filmEnCours = false; NOMS.masquer(false); forcerCouche = false;
+  document.getElementById("partage").style.background = ""; document.querySelector("#partage section").style.cssText = "";
+  redessiner();
+}
+document.getElementById("partager").onclick = ouvrirPartage;
+document.getElementById("fermerPartage").onclick = () => { document.getElementById("partage").hidden = true; };
+let dernierCadre = innerWidth + "x" + innerHeight;
+addEventListener("resize", () => { const c = innerWidth + "x" + innerHeight; if (c === dernierCadre || filmEnCours || !JEUX[jeuId]) return; dernierCadre = c;
+  reserver(); const v = svg.viewBox.baseVal, m = couche ? mesure(v.height, v.width) : mesure(v.width, v.height); if (m.couche !== couche || m.taille !== taille) redessiner(); });
+addEventListener("hashchange", () => choisir(location.hash.slice(1)));
+choisir(location.hash.slice(1));
+{ const et = new URLSearchParams(location.search).get("etape"); if (et) aller(Math.min(+et, E.length) - 1, false); }
+</script>
+<script src="membres.js"></script>
+<script src="menu.js"></script>
+</body>
+</html>

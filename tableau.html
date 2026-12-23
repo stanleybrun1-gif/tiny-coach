@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Brown — tableau</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  html, body { margin:0; height:100%; background:var(--fond); color:var(--texte); font-family:-apple-system, system-ui, sans-serif; overflow:hidden; }
+  body { display:flex; }
+  #outils { width:212px; flex:none; display:grid; grid-template-columns:1fr 1fr; gap:7px; padding:8px; overflow-y:auto; border-right:1px solid var(--bord); align-content:start; }
+  #outils button, #outils a { background:var(--carte); color:var(--texte); border:2px solid var(--bord); border-radius:14px; padding:8px 4px; font-size:14px; font-weight:700; text-align:center; text-decoration:none; line-height:1.15; }
+  #outils button .i, #outils a .i { display:block; font-size:24px; }
+  #outils button.actif { border-color:var(--orange); color:var(--orange); background:#2a4c46; }
+  #outils hr { grid-column:1 / -1; width:100%; border:0; border-top:1px solid var(--bord); margin:2px 0; }
+  main { flex:1; display:flex; flex-direction:column; min-width:0; }
+  #haut { display:flex; align-items:center; gap:10px; padding:8px 12px; min-height:56px; }
+  #haut select, #haut button { background:var(--carte); color:var(--texte); border:2px solid var(--bord); border-radius:12px; font-size:17px; padding:9px 12px; }
+  #haut select { max-width:46vw; }
+  #texte { flex:1; color:var(--doux); font-size:17px; min-width:0; }
+  #texte b { color:var(--orange); }
+  #zone { flex:1; display:flex; justify-content:center; align-items:center; min-height:0; padding:4px 8px 10px; }
+  svg#terrain { height:100%; max-width:100%; touch-action:none; background:#b67c74; border-radius:14px; }
+  #mes { position:fixed; inset:60px 20px auto auto; width:330px; max-height:70vh; overflow:auto; background:var(--carte); border:2px solid var(--bord); border-radius:16px; padding:12px; display:none; z-index:5; }
+  #mes.on { display:block; }
+  #mes h3 { margin:0 0 8px; }
+  #mes .ligne { display:flex; gap:6px; margin-bottom:6px; }
+  #mes .ligne button { background:#15535c; color:var(--texte); border:1px solid var(--bord); border-radius:10px; font-size:16px; padding:10px; }
+  #mes .ligne button:first-child { flex:1; text-align:left; }
+  html.large #outils { width:250px; gap:9px; } html.large #outils button, html.large #outils a { font-size:17px; padding:12px 4px; } html.large #outils button .i { font-size:30px; } html.large #haut select, html.large #haut button { font-size:20px; padding:12px 16px; } html.large #texte { font-size:21px; }
+  @media (max-width:700px) { body { flex-direction:column; } #outils { width:100%; grid-template-columns:repeat(7,1fr); gap:5px; border-right:0; border-bottom:1px solid var(--bord); overflow:visible; } #outils hr { display:none; } #outils button { font-size:10px; padding:5px 1px; border-radius:10px; } #outils button .i { font-size:18px; } #texte { font-size:14px; } main { min-height:0; } }
+</style>
+</head>
+<body>
+<nav id="outils">
+  <button data-mode="bouger" class="actif"><span class="i">✋</span>Bouger</button>
+  <button data-mode="course"><span class="i">➡️</span>Course</button>
+  <button data-mode="passe"><span class="i">⇢</span>Passe</button>
+  <button data-mode="dribble"><span class="i">〰️</span>Dribble</button>
+  <button data-mode="ecran"><span class="i">⊥</span>Écran</button>
+  <button data-mode="crayon"><span class="i">✏️</span>Crayon</button>
+  <hr>
+  <button id="annuler"><span class="i">↶</span>Annuler</button>
+  <button id="effacer"><span class="i">🧽</span>Effacer les traits</button>
+  <button id="replacer"><span class="i">🔄</span>Tout replacer</button>
+  <button id="defense"><span class="i">🟦</span>Défense : oui</button>
+  <button id="taille"><span class="i">🏀</span>Terrain complet</button>
+  <hr>
+  <button id="garder"><span class="i">💾</span>Garder</button>
+  <button id="ouvrirMes"><span class="i">📂</span>Mes dessins</button>
+</nav>
+<main>
+  <div id="haut">
+    <select id="choixJeu"><option value="">📋 Partir d'un jeu…</option></select>
+    <button id="etape" hidden>Étape ▶</button>
+    <span id="texte">Bouge les joueuses avec le doigt, ou choisis un trait.</span>
+  </div>
+  <div id="zone"><svg id="terrain" aria-label="Tableau de coach"></svg></div>
+</main>
+<div id="mes"><h3>📂 Mes dessins</h3><div id="listeMes"></div></div>
+<script src="jeux-data.js"></script>
+<script src="noms.js"></script>
+<script src="membres.js"></script>
+<script src="menu.js"></script>
+<script>
+"use strict";
+const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("terrain");
+function el(nom, attrs, parent) { const e = document.createElementNS(NS, nom); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+
+/* ---------- terrain (mêmes mesures que /jeux) ---------- */
+function demiTerrain(parent) {
+  const L = { stroke: "#fff6dc", "stroke-width": 3, fill: "none" };
+  const a = (n, x) => el(n, x, parent);
+  a("rect", { x: 0, y: 0, width: 500, height: 470, fill: "#c98f86" });
+  a("rect", { x: 170, y: 0, width: 160, height: 190, fill: "#a4635d", opacity: .85 });
+  a("rect", { x: 0, y: 0, width: 500, height: 470, ...L });
+  a("rect", { x: 170, y: 0, width: 160, height: 190, ...L });
+  a("circle", { cx: 250, cy: 190, r: 60, ...L });
+  a("path", { d: "M30 0 L30 73 A221 221 0 0 0 470 73 L470 0", ...L });
+  a("path", { d: "M210 52 A40 40 0 0 0 290 52", ...L });
+  a("path", { d: "M190 470 A60 60 0 0 1 310 470", ...L });
+  a("line", { x1: 220, y1: 38, x2: 280, y2: 38, stroke: "#fff6dc", "stroke-width": 5 });
+  a("circle", { cx: 250, cy: 52, r: 9, fill: "none", stroke: "#f2dc8b", "stroke-width": 3 });
+}
+const defs = el("defs", {});
+[["fl", "#fff6dc"], ["flj", "#ffd166"]].forEach(([id, c]) => {
+  const m = el("marker", { id, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 4.5, markerHeight: 4.5, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0 0 L10 5 L0 10 z", fill: c }, m);
+});
+/* Écran large : le terrain complet est couché ; tout le dessin va dans « monde », qu'on tourne */
+const monde = el("g", {}); let couche = false;
+const calqueTerrain = el("g", {}, monde), calqueTraits = el("g", {}, monde), calquePions = el("g", {}, monde), calqueEnCours = el("g", {}, monde);
+
+/* ---------- état ---------- */
+let mode = "bouger", complet = false, avecDef = true;
+let pions = {}, traits = [], porteur = "1", ballonLibre = null;
+let jeu = null, etapeJeu = 0;
+const historique = [];
+const DEPART = {
+  att: { 1: [250, 320], 2: [430, 240], 3: [70, 240], 4: [400, 85], 5: [100, 85] },
+  def: { X1: [250, 285], X2: [405, 222], X3: [95, 222], X4: [375, 100], X5: [125, 100] }
+};
+function copie() { return JSON.stringify({ pions, traits, porteur, ballonLibre, complet, avecDef, etapeJeu, jeuId: jeu ? Object.keys(JEUX).find(k => JEUX[k] === jeu) : null }); }
+function memoriser() { historique.push(copie()); if (historique.length > 80) historique.shift(); }
+function restaurer(s) { const o = JSON.parse(s); ({ pions, traits, porteur, ballonLibre, complet, avecDef } = o); etapeJeu = o.etapeJeu || 0; jeu = o.jeuId ? JEUX[o.jeuId] : null; majJeu(); dessinerTout(); }
+
+function replacer() {
+  pions = {};
+  for (const k in DEPART.att) pions[k] = { x: DEPART.att[k][0], y: DEPART.att[k][1], def: false };
+  for (const k in DEPART.def) pions[k] = { x: DEPART.def[k][0], y: DEPART.def[k][1], def: true };
+  porteur = "1"; ballonLibre = null; traits = []; jeu = null; majJeu();
+}
+
+/* ---------- dessin ---------- */
+function vue() {
+  calqueTerrain.innerHTML = "";
+  demiTerrain(el("g", {}, calqueTerrain));
+  if (complet) demiTerrain(el("g", { transform: "translate(0,940) scale(1,-1)" }, calqueTerrain));
+  couche = complet && ecranLarge(); monde.setAttribute("transform", couche ? "translate(940,0) rotate(90)" : "");
+  svg.setAttribute("viewBox", couche ? "-66 -34 1040 568" : complet ? "-34 -34 568 1040" : "-34 -34 568 538");
+  document.querySelector("#taille").innerHTML = '<span class="i">🏀</span>' + (complet ? "Demi-terrain" : "Terrain complet");
+  document.querySelector("#defense").innerHTML = '<span class="i">🟦</span>Défense : ' + (avecDef ? "oui" : "non");
+}
+function cheminTrait(t) {
+  const p = t.pts;
+  if (t.type === "passe") return `M${p[0][0]} ${p[0][1]} L${p.at(-1)[0]} ${p.at(-1)[1]}`;
+  if (t.type === "dribble") {
+    const pts = echantillon(p, 13); if (pts.length < 2) return "";
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i + 1], n = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const o = (i % 2 ? 7 : -7);
+      d += ` L${pts[i][0] - (y1 - y0) / n * o} ${pts[i][1] + (x1 - x0) / n * o}`;
+    }
+    return d + ` L${pts.at(-1)[0]} ${pts.at(-1)[1]}`;
+  }
+  return "M" + lisse(p).map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" L");
+}
+function dessinerTrait(t, parent) {
+  const d = cheminTrait(t); if (!d) return;
+  const jaune = t.type === "crayon", c = jaune ? "#ffd166" : "#fff6dc";
+  const a = { d, fill: "none", stroke: c, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" };
+  if (t.type === "passe") a["stroke-dasharray"] = "11 8";
+  if (t.type !== "crayon" && t.type !== "ecran") a["marker-end"] = "url(#fl)";
+  el("path", a, parent);
+  if (t.type === "ecran") {
+    const p = t.pts, [x1, y1] = p.at(-1), [x0, y0] = p[Math.max(0, p.length - 4)], n = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const nx = -(y1 - y0) / n * 16, ny = (x1 - x0) / n * 16;
+    el("line", { x1: x1 + nx, y1: y1 + ny, x2: x1 - nx, y2: y1 - ny, stroke: c, "stroke-width": 6, "stroke-linecap": "round" }, parent);
+  }
+}
+function lisse(p) { const r = [p[0]]; for (const q of p) if (Math.hypot(q[0] - r.at(-1)[0], q[1] - r.at(-1)[1]) > 9) r.push(q); if (r.length > 1 || p.length < 2) r.push(p.at(-1)); return r; }
+function echantillon(p, pas) {
+  const r = [p[0]]; let reste = 0;
+  for (let i = 1; i < p.length; i++) {
+    let [ax, ay] = p[i - 1]; const [bx, by] = p[i]; let seg = Math.hypot(bx - ax, by - ay);
+    while (reste + seg >= pas) { const t = (pas - reste) / seg; ax += (bx - ax) * t; ay += (by - ay) * t; r.push([ax, ay]); seg = Math.hypot(bx - ax, by - ay); reste = 0; }
+    reste += seg;
+  }
+  r.push(p.at(-1)); return r;
+}
+function dessinerTout() {
+  vue();
+  calqueTraits.innerHTML = ""; traits.forEach(t => dessinerTrait(t, calqueTraits));
+  calquePions.innerHTML = "";
+  for (const k in pions) {
+    const p = pions[k]; if (p.def && !avecDef) continue;
+    const g = el("g", { transform: `translate(${p.x},${p.y})` + (couche ? " rotate(-90)" : ""), "data-id": k, style: "cursor:grab" }, calquePions);
+    if (p.def) el("rect", { x: -17, y: -17, width: 34, height: 34, rx: 6, fill: "#07343b", stroke: "#fff6dc", "stroke-width": 2.5 }, g);
+    else el("circle", { r: 18, fill: "#f2dc8b", stroke: "#fff6dc", "stroke-width": 3 }, g);
+    const t = el("text", { "text-anchor": "middle", "dominant-baseline": "central", fill: p.def ? "#fff6dc" : "#1f2a12", "font-size": p.def ? 14 : 19, "font-weight": 800, "font-family": "system-ui, sans-serif" }, g);
+    t.textContent = k;
+    { const id = k; const n = NOMS.nom(id, jeu); if (n) { const e = el("text", { class: "prenom", "text-anchor": "middle", y: p.def ? (jeu && (jeu.nomsDessous || []).includes(k) ? 39 : -23) : complet ? 42 : 35, "font-size": complet ? 23 : 17, "font-weight": 800, fill: "#07343b", stroke: "#fff6dc", "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round", "font-family": "-apple-system, system-ui, sans-serif" }, g); e.textContent = NOMS.court(n); } }
+  }
+  const b = ballonLibre || (pions[porteur] ? [pions[porteur].x + 14, pions[porteur].y - 14] : [250, 470]);
+  el("circle", { cx: b[0], cy: b[1], r: 9, fill: "#e8661d", stroke: "#3a1a05", "stroke-width": 2, "data-id": "ballon" }, calquePions);
+}
+
+/* ---------- doigt ---------- */
+function point(e) { const m = monde.getScreenCTM().inverse(); const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return [p.x, p.y]; }
+function pionSous(x, y) {
+  const b = ballonLibre || (pions[porteur] ? [pions[porteur].x + 14, pions[porteur].y - 14] : null);
+  if (b && Math.hypot(b[0] - x, b[1] - y) < 16) return "ballon";
+  let best = null, dmin = 30;
+  for (const k in pions) { const p = pions[k]; if (p.def && !avecDef) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < dmin) { dmin = d; best = k; } }
+  return best;
+}
+let action = null;
+svg.addEventListener("pointerdown", e => {
+  e.preventDefault(); svg.setPointerCapture(e.pointerId);
+  const [x, y] = point(e);
+  if (mode === "bouger") {
+    const k = pionSous(x, y); if (!k) return;
+    memoriser();
+    if (k === "ballon" && !ballonLibre) ballonLibre = [pions[porteur].x + 14, pions[porteur].y - 14];
+    action = { type: "bouge", k, dx: (k === "ballon" ? ballonLibre[0] : pions[k].x) - x, dy: (k === "ballon" ? ballonLibre[1] : pions[k].y) - y };
+  } else {
+    action = { type: "trait", t: { type: mode, pts: [[x, y]] } };
+  }
+});
+svg.addEventListener("pointermove", e => {
+  if (!action) return;
+  const [x, y] = point(e);
+  if (action.type === "bouge") {
+    if (action.k === "ballon") ballonLibre = [x + action.dx, y + action.dy];
+    else { pions[action.k].x = x + action.dx; pions[action.k].y = y + action.dy; }
+    dessinerTout();
+  } else {
+    action.t.pts.push([x, y]);
+    calqueEnCours.innerHTML = ""; dessinerTrait(action.t, calqueEnCours);
+  }
+});
+function fin() {
+  if (!action) return;
+  if (action.type === "bouge" && action.k === "ballon") {
+    let best = null, dmin = 34;   // le ballon lâché près d'une joueuse lui est donné
+    for (const k in pions) { const p = pions[k]; if (p.def) continue; const d = Math.hypot(p.x - ballonLibre[0], p.y - ballonLibre[1]); if (d < dmin) { dmin = d; best = k; } }
+    if (best) { porteur = best; ballonLibre = null; }
+    dessinerTout();
+  }
+  if (action.type === "trait") {
+    calqueEnCours.innerHTML = "";
+    const p = action.t.pts, long = Math.hypot(p.at(-1)[0] - p[0][0], p.at(-1)[1] - p[0][1]);
+    if (long > 18 || action.t.type === "crayon" && p.length > 3) { memoriser(); traits.push(action.t); dessinerTout(); }
+  }
+  action = null;
+}
+svg.addEventListener("pointerup", fin); svg.addEventListener("pointercancel", fin);
+
+/* ---------- boutons ---------- */
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("actif", x === b));
+});
+document.getElementById("annuler").onclick = () => { if (historique.length) restaurer(historique.pop()); };
+document.getElementById("effacer").onclick = () => { if (!traits.length) return; memoriser(); traits = []; dessinerTout(); };
+document.getElementById("replacer").onclick = () => { memoriser(); replacer(); dessinerTout(); };
+document.getElementById("defense").onclick = () => { memoriser(); avecDef = !avecDef; dessinerTout(); };
+document.getElementById("taille").onclick = () => {
+  memoriser(); complet = !complet;
+  // la moitié du haut du terrain complet a les mêmes mesures que le demi-terrain : on ne bouge rien
+  for (const k in pions) pions[k].y = Math.max(-20, Math.min(complet ? 960 : 490, pions[k].y));
+  traits = []; ballonLibre = null; dessinerTout();
+};
+
+/* ---------- partir d'un jeu ---------- */
+const choix = document.getElementById("choixJeu"), groupes = {};
+for (const id in JEUX) (groupes[JEUX[id].contre] = groupes[JEUX[id].contre] || []).push(id);
+for (const g in groupes) {
+  const og = document.createElement("optgroup"); og.label = g;
+  groupes[g].forEach(id => { const o = document.createElement("option"); o.value = id; o.textContent = JEUX[id].titre; og.appendChild(o); });
+  choix.appendChild(og);
+}
+function chargerJeu(id) {
+  const j = JEUX[id]; if (!j) return;
+  memoriser(); jeu = j; etapeJeu = 0; complet = j.terrain === "complet"; traits = []; ballonLibre = null; avecDef = true;
+  pions = {};
+  const e0 = j.etapes[0];
+  for (const k in e0.att || {}) if (k !== "C") pions[k] = { x: e0.att[k][0], y: e0.att[k][1], def: false };
+  for (const k in e0.def || {}) pions[k] = { x: e0.def[k][0], y: e0.def[k][1], def: true };
+  porteur = e0.ballon != null ? String(e0.ballon) : Object.keys(pions).find(k => !pions[k].def) || "1";
+  majJeu(); dessinerTout();
+}
+function majJeu() {
+  if (!document.getElementById("etape")) return;
+  const bt = document.getElementById("etape"), tx = document.getElementById("texte");
+  if (!jeu) { bt.hidden = true; tx.innerHTML = "Bouge les joueuses avec le doigt, ou choisis un trait."; choix.value = ""; return; }
+  bt.hidden = etapeJeu >= jeu.etapes.length - 1;
+  tx.innerHTML = `<b>${etapeJeu + 1}/${jeu.etapes.length}</b> — ` + NOMS.texte(jeu.etapes[etapeJeu].texte, jeu);
+}
+choix.onchange = () => { if (choix.value) { chargerJeu(choix.value); history.replaceState(null, "", "#" + choix.value); } };
+document.getElementById("etape").onclick = () => {
+  if (!jeu || etapeJeu >= jeu.etapes.length - 1) return;
+  memoriser(); etapeJeu++;
+  const e = jeu.etapes[etapeJeu];
+  for (const cote of ["att", "def"]) for (const k in e[cote] || {}) {
+    if (k === "C" || !pions[k]) continue;
+    const [x, y] = e[cote][k];
+    if (Math.hypot(pions[k].x - x, pions[k].y - y) > 6) traits.push({ type: "course", pts: [[pions[k].x, pions[k].y], [x, y]] });
+    pions[k].x = x; pions[k].y = y;
+  }
+  if (e.ballon != null && pions[e.ballon]) {
+    const a = pions[porteur], b = pions[e.ballon];
+    if (a && e.ballon != porteur) traits.push({ type: "passe", pts: [[a.x, a.y], [b.x, b.y]] });
+    porteur = String(e.ballon); ballonLibre = null;
+  }
+  majJeu(); dessinerTout();
+};
+
+/* ---------- mes dessins (gardés dans la tablette) ---------- */
+const CLE = "tiny-tableau";
+const lireMes = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } };
+document.getElementById("garder").onclick = () => {
+  const l = lireMes(), d = new Date();
+  const nom = (jeu ? jeu.titre + " — " : "Dessin — ") + d.toLocaleDateString("fr-CA", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" });
+  l.unshift({ nom, etat: copie() }); localStorage.setItem(CLE, JSON.stringify(l.slice(0, 60)));
+  document.getElementById("texte").innerHTML = "💾 Gardé : <b>" + nom + "</b>";
+};
+function listeMes() {
+  const z = document.getElementById("listeMes"); z.innerHTML = "";
+  const l = lireMes();
+  if (!l.length) { z.textContent = "Aucun dessin gardé pour l'instant."; return; }
+  l.forEach((d, i) => {
+    const ligne = document.createElement("div"); ligne.className = "ligne";
+    const o = document.createElement("button"); o.textContent = d.nom;
+    o.onclick = () => { memoriser(); restaurer(d.etat); document.getElementById("mes").classList.remove("on"); };
+    const s = document.createElement("button"); s.textContent = "🗑️"; s.title = "Enlever";
+    s.onclick = () => { const m = lireMes(); m.splice(i, 1); localStorage.setItem(CLE, JSON.stringify(m)); listeMes(); };
+    ligne.append(o, s); z.appendChild(ligne);
+  });
+}
+document.getElementById("ouvrirMes").onclick = () => { listeMes(); document.getElementById("mes").classList.toggle("on"); };
+
+/* ---------- départ ---------- */
+replacer();
+if (location.hash.slice(1) && JEUX[location.hash.slice(1)]) { chargerJeu(location.hash.slice(1)); choix.value = location.hash.slice(1); historique.length = 0; }
+dessinerTout();
+</script>
+</body>
+</html>

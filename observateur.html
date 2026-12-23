@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Brown — observateur</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; --bleu:#6fb3bd; --rouge:#e8705f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  html, body { margin:0; background:var(--fond); color:var(--texte); font-family:-apple-system, system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 14px; flex-wrap:wrap; position:sticky; top:0; background:var(--fond); z-index:2; border-bottom:1px solid var(--bord); }
+  header h1 { margin:0; font-size:22px; flex:1; min-width:180px; } header h1 span { color:var(--orange); }
+  .pt { background:var(--carte); color:var(--texte); border:2px solid var(--bord); border-radius:12px; font-size:17px; font-weight:700; padding:10px 14px; text-decoration:none; }
+  .pt.actif { border-color:var(--orange); color:var(--orange); background:#2a4c46; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; padding:12px 14px 30px; }
+  @media (max-width: 760px) { main { grid-template-columns:1fr; } }
+  h2 { margin:6px 0 8px; font-size:18px; color:var(--doux); }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .ev { position:relative; background:var(--carte); color:var(--texte); border:2px solid var(--bord); border-radius:16px; padding:14px 10px 12px; font-size:16px; font-weight:700; text-align:left; min-height:86px; }
+  .ev .i { display:block; font-size:26px; }
+  .ev .n { position:absolute; top:8px; right:10px; font-size:24px; font-weight:800; color:var(--orange); }
+  .ev.nous { border-left:6px solid var(--orange); } .ev.eux { border-left:6px solid var(--bleu); }
+  .ev.flash { border-color:var(--orange); }
+  .ev:active { transform:scale(.97); }
+  .defs { display:flex; flex-wrap:wrap; gap:8px; }
+  .defs button { background:var(--carte); color:var(--texte); border:2px solid var(--bord); border-radius:12px; font-size:15px; font-weight:700; padding:10px 12px; }
+  .defs button.actif { border-color:var(--bleu); background:#052a30; color:#c3e4e8; }
+  #alertes { display:flex; flex-direction:column; gap:10px; }
+  .alerte { background:#2a4c46; border:2px solid var(--orange); border-radius:16px; padding:12px; }
+  .alerte.info { background:#052a30; border-color:var(--bleu); }
+  .alerte b { font-size:18px; } .alerte p { margin:4px 0 8px; color:var(--doux); font-size:15px; }
+  .alerte .jeux { display:flex; flex-wrap:wrap; gap:6px; }
+  .alerte .jeux button { background:var(--carte); color:var(--texte); border:1px solid var(--bord); border-radius:10px; font-size:15px; padding:9px 11px; }
+  .vide { color:var(--doux); font-size:16px; padding:10px; border:2px dashed var(--bord); border-radius:16px; }
+  #vue { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; flex-direction:column; z-index:9; padding:10px; }
+  #vue.on { display:flex; } #vue iframe { flex:1; border:0; border-radius:14px; background:var(--carte); }
+  #vue button { align-self:flex-end; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>👀 <span>J'observe</span> le match</h1>
+  <button class="pt" data-q="1">Q1</button><button class="pt" data-q="2">Q2</button><button class="pt" data-q="3">Q3</button><button class="pt" data-q="4">Q4</button>
+  <button class="pt" id="annuler">↶ Annuler</button>
+  <button class="pt" id="nouveau">🆕 Nouveau match</button>
+</header>
+<main>
+  <section>
+    <h2>Touche ce qui arrive (compté pour le quart en cours)</h2>
+    <div class="grille" id="evenements"></div>
+    <h2 style="margin-top:16px">Leur défense en ce moment</h2>
+    <div class="defs" id="defs"></div>
+  </section>
+  <section>
+    <h2>💡 Brown te conseille</h2>
+    <div id="alertes"></div>
+  </section>
+</main>
+<div id="vue"><button class="pt" id="fermer">✕ Fermer</button><iframe allow="web-share; fullscreen" title="Jeu"></iframe></div>
+<script src="jeux-data.js"></script>
+<script src="membres.js"></script>
+<script src="menu.js"></script>
+<script>
+"use strict";
+/* Sur le Mac les pages s'appellent /jeux, /match ; dans Brown de poche, jeux.html, match.html. */
+const POCHE = location.pathname.endsWith(".html");
+const PAGE_JEU = POCHE ? "jeux.html" : "jeux.html";
+
+/* Chaque bouton : ce qui arrive, à partir de combien de fois dans le quart on t'avertit, et les jeux qui aident. */
+const EVENEMENTS = [
+  { id: "rateLoin", cote: "nous", i: "🥶", nom: "On rate de loin", seuil: 4, titre: "On rate nos tirs de loin", conseil: "Arrêtez de forcer de loin : allez chercher des paniers près du panier.", jeux: ["om-poste-bas", "om-haut-bas", "om-penetre-passe"] },
+  { id: "ratePres", cote: "nous", i: "🚧", nom: "On rate près du panier", seuil: 4, titre: "Leur grande bloque la raquette", conseil: "Sortez leur grande de la raquette, ou passez à notre grande quand elle aide.", jeux: ["om-grande-dehors", "om-penetre-passe"] },
+  { id: "perte", cote: "nous", i: "🫳", nom: "Ballon perdu", seuil: 4, titre: "On perd trop de ballons", conseil: "On va chercher le ballon, on l'attrape à deux mains, on pivote et on s'écarte.", jeux: ["om-venir-ballon", "om-espacement"] },
+  { id: "pertePresse", cote: "nous", i: "🔥", nom: "Perdu contre la presse", seuil: 2, titre: "Leur presse nous fait mal", conseil: "Une joueuse au milieu, passe avant le piège, retour à la passeuse.", jeux: ["presse-milieu", "presse-retour", "presse-221"] },
+  { id: "refus", cote: "nous", i: "🙅", nom: "On ne reçoit pas le ballon", seuil: 3, titre: "Ils refusent nos passes", conseil: "Coupez dans le dos, ou passez par la grande au coude.", jeux: ["spe-refus-dos", "spe-refus-poste-haut"] },
+  { id: "eux1c1", cote: "eux", i: "💨", nom: "Ils passent en 1 contre 1", seuil: 3, titre: "Ils nous battent en 1 contre 1", conseil: "Aidez dans la raquette, fermez le milieu, sortez bien sur la tireuse.", jeux: ["def-aide-recup", "def-ligne-de-fond", "def-closeout"] },
+  { id: "euxPnr", cote: "eux", i: "🔁", nom: "Ils marquent sur pick and roll", seuil: 3, titre: "Leur pick and roll fait mal", conseil: "Choisissez UNE façon et dites-la clairement.", jeux: ["def-pnr-changer", "def-pnr-sortir", "def-pnr-en-bas"] },
+  { id: "euxPoste", cote: "eux", i: "🏔️", nom: "Leur grande marque", seuil: 3, titre: "Leur grande domine sous le panier", conseil: "Jouez devant elle, ou enfermez-la à deux quand elle reçoit.", jeux: ["def-poste-devant", "def-poste-double"] },
+  { id: "eux3", cote: "eux", i: "🎯", nom: "Ils marquent à 3 points", seuil: 3, titre: "Leur tireuse est en feu", conseil: "Refusez-lui la passe et suivez-la dans les écrans.", jeux: ["def-tireuse-refuser", "def-tireuse-ecran", "def-closeout"] },
+  { id: "euxRebond", cote: "eux", i: "🙌", nom: "Ils reprennent leurs rebonds", seuil: 3, titre: "Ils reprennent leurs rebonds", conseil: "Au tir, chacune boxe une joueuse avant d'aller au ballon.", jeux: ["def-rebond-boxer"] },
+  { id: "euxCA", cote: "eux", i: "🏃", nom: "Ils marquent en contre-attaque", seuil: 2, titre: "Ils courent en contre-attaque", conseil: "Sprint en regardant le ballon : une arrête le ballon, une protège le panier.", jeux: ["rep-repli", "rep-3c2", "rep-2c1"] },
+  { id: "euxDos", cote: "eux", i: "🔙", nom: "Coupe dans notre dos", seuil: 2, titre: "Ils coupent dans notre dos", conseil: "Loin du ballon : voir le ballon ET sa joueuse.", jeux: ["def-dans-le-dos"] }
+];
+/* Leur défense : on touche ce qu'on voit, Brown propose les jeux qui la battent. */
+const DEFENSES = [
+  { id: "hh", nom: "Homme à homme", contre: "contre une défense homme à homme" },
+  { id: "z23", nom: "Zone 2-3", contre: "contre une zone 2-3" },
+  { id: "z32", nom: "Zone 3-2", contre: "contre une zone 3-2" },
+  { id: "z131", nom: "Zone 1-3-1", contre: "contre une zone 1-3-1" },
+  { id: "presse", nom: "Presse", contre: "pour casser une presse" },
+  { id: "box", nom: "Box-and-one", contre: "contre une box-and-one" },
+  { id: "tri", nom: "Triangle-and-two", contre: "contre une triangle-and-two" },
+  { id: "change", nom: "Change sur les écrans", contre: "contre une défense qui change sur les écrans" },
+  { id: "piege", nom: "Piège à mi-terrain", contre: "contre un piège à mi-terrain" },
+  { id: "refus", nom: "Refuse les passes", contre: "contre une défense qui refuse les passes" }
+];
+const jeuxContre = c => Object.keys(JEUX).filter(id => JEUX[id].contre === c);
+
+/* ---------- état (gardé dans l'appareil) ---------- */
+const CLE = "tiny-observateur";
+let etat = lire();
+function lire() { try { return JSON.parse(localStorage.getItem(CLE)) || neuf(); } catch { return neuf(); } }
+function neuf() { return { quart: 1, coups: [], defense: null }; }
+function garder() { localStorage.setItem(CLE, JSON.stringify(etat)); }
+const compte = (id, q = etat.quart) => etat.coups.filter(c => c.id === id && c.q === q).length;
+
+/* ---------- affichage ---------- */
+const zoneEv = document.getElementById("evenements");
+EVENEMENTS.forEach(e => {
+  const b = document.createElement("button"); b.className = "ev " + e.cote; b.dataset.id = e.id;
+  b.innerHTML = `<span class="i">${e.i}</span>${e.nom}<span class="n"></span>`;
+  b.onclick = () => { etat.coups.push({ id: e.id, q: etat.quart, t: Date.now() }); garder(); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 250); maj(); };
+  zoneEv.appendChild(b);
+});
+const zoneDef = document.getElementById("defs");
+DEFENSES.forEach(d => {
+  const b = document.createElement("button"); b.textContent = d.nom; b.dataset.id = d.id;
+  b.onclick = () => { etat.defense = etat.defense === d.id ? null : d.id; garder(); maj(); };
+  zoneDef.appendChild(b);
+});
+function carte(classe, titre, texte, ids) {
+  const a = document.createElement("div"); a.className = "alerte " + classe;
+  a.innerHTML = `<b></b><p></p><div class="jeux"></div>`;
+  a.querySelector("b").textContent = titre; a.querySelector("p").textContent = texte;
+  ids.filter(id => JEUX[id]).forEach(id => {
+    const j = document.createElement("button"); j.textContent = "▶ " + JEUX[id].titre;
+    j.onclick = () => montrer(id); a.querySelector(".jeux").appendChild(j);
+  });
+  return a;
+}
+function maj() {
+  document.querySelectorAll(".pt[data-q]").forEach(b => b.classList.toggle("actif", +b.dataset.q === etat.quart));
+  document.querySelectorAll(".ev").forEach(b => { const n = compte(b.dataset.id); b.querySelector(".n").textContent = n || ""; });
+  document.querySelectorAll("#defs button").forEach(b => b.classList.toggle("actif", b.dataset.id === etat.defense));
+  const z = document.getElementById("alertes"); z.innerHTML = "";
+  if (etat.defense) {
+    const d = DEFENSES.find(x => x.id === etat.defense);
+    z.appendChild(carte("info", "🛡️ Ils jouent : " + d.nom, "Les jeux qui battent cette défense :", jeuxContre(d.contre)));
+  }
+  /* les problèmes qui ont atteint leur seuil dans le quart, le plus grave en premier */
+  EVENEMENTS.map(e => ({ e, n: compte(e.id) })).filter(x => x.n >= x.e.seuil)
+    .sort((a, b) => b.n / b.e.seuil - a.n / a.e.seuil)
+    .forEach(({ e, n }) => z.appendChild(carte("", `⚠️ ${e.titre} (${n} fois ce quart)`, e.conseil, e.jeux)));
+  /* ce qui approche du seuil */
+  const presque = EVENEMENTS.filter(e => { const n = compte(e.id); return n > 0 && n === e.seuil - 1; });
+  if (presque.length) {
+    const p = document.createElement("div"); p.className = "vide";
+    p.textContent = "À surveiller : " + presque.map(e => e.nom.toLowerCase()).join(", ") + ".";
+    z.appendChild(p);
+  }
+  if (!z.children.length) {
+    const v = document.createElement("div"); v.className = "vide";
+    v.textContent = "Rien d'inquiétant pour l'instant. Touche les boutons quand ça arrive : Brown t'avertit dès qu'un problème se répète.";
+    z.appendChild(v);
+  }
+}
+function montrer(id) {
+  const v = document.getElementById("vue");
+  v.querySelector("iframe").contentWindow.location.replace(PAGE_JEU + "?seul&grand#" + id); v.classList.add("on");
+}
+document.getElementById("fermer").onclick = () => { const v = document.getElementById("vue"); v.classList.remove("on"); v.querySelector("iframe").contentWindow.location.replace("about:blank"); };
+document.querySelectorAll(".pt[data-q]").forEach(b => b.onclick = () => { etat.quart = +b.dataset.q; garder(); maj(); });
+document.getElementById("annuler").onclick = () => { etat.coups.pop(); garder(); maj(); };
+let confirmer = 0;
+document.getElementById("nouveau").onclick = e => {   // deux touches pour effacer, pour ne pas le faire par erreur
+  if (Date.now() - confirmer < 3000) { etat = neuf(); garder(); maj(); e.target.textContent = "🆕 Nouveau match"; confirmer = 0; return; }
+  confirmer = Date.now(); e.target.textContent = "Touche encore pour tout effacer";
+  setTimeout(() => { e.target.textContent = "🆕 Nouveau match"; }, 3000);
+};
+maj();
+</script>
+</body>
+</html>
