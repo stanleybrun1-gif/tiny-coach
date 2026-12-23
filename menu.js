@@ -3,7 +3,7 @@
    en mode « garçons », on les met au masculin au moment de les afficher. Les fichiers ne changent pas. */
 const GENRE = (() => {
   const CLE = "tiny-genre";
-  try { const q = location.search.match(/[?&](garcons|filles)\b/); if (q) localStorage.setItem(CLE, q[1]); } catch (e) {}   // lien « …?garcons »
+  try { const q = location.search.match(/[?&](garcons|filles)\b/); if (q && !(typeof MEMBRES === "object" && (MEMBRES.lire() || {}).genreFixe)) localStorage.setItem(CLE, q[1]); } catch (e) {}   // lien « …?garcons »
   const lire = () => { try { return localStorage.getItem(CLE) === "garcons" ? "garcons" : "filles"; } catch (e) { return "filles"; } };
   /* Noms de personnes : féminin → masculin (singulier ; le pluriel ajoute s) */
   const NOMS = { joueuse: "joueur", "défenseuse": "défenseur", "défenseure": "défenseur", tireuse: "tireur", attaquante: "attaquant", meneuse: "meneur",
@@ -135,6 +135,8 @@ const GENRE = (() => {
     s = s.replace(/ailier fortes?/gi, m => m.replace(/fortes?/i, x => /s$/.test(x) ? "forts" : "fort"));
     // « toutes » seul devant un verbe : « elles vont toutes », « toutes les 5 » → « tous »
     s = s.replace(new RegExp(`((?:ils|eux) (?:[${L}]+ )?)toutes(?![${L}])`, "g"), "$1tous");
+    // « la joueuse ou le joueur » → une seule fois
+    s = s.replace(new RegExp(`(?<![${L}])((?:le|un|du|au|chaque) joueur|les joueurs|des joueurs) (?:ou|et) \\1(?![${L}])`, "gi"), "$1");
     return s;
   }
   const actif = () => lire() === "garcons";
@@ -173,7 +175,7 @@ if (GENRE.actif()) {
     html.large .accueil .gros { font-size:58px; } html.large .accueil h1 { font-size:38px; margin:4px 0; } html.large .accueil > p { font-size:21px; } html.large .accueil .idees button { font-size:18px; padding:12px 18px; }`; document.head.appendChild(g); }
   const poche = location.pathname.endsWith(".html") || document.title.includes("poche") || typeof LECONS === "object" || /github\.io$/.test(location.hostname);
   /* Brown en ligne : les membres seulement (la porte est dans index.html, membres.js) */
-  if (poche && !/index\.html$|\/$/.test(location.pathname) && window === window.top) { let m = null; try { m = localStorage.getItem("tiny-membre"); } catch (e) {} if (!m) { location.replace("index.html"); return; } }
+  if (poche && !/index\.html$|\/$/.test(location.pathname) && window === window.top) { let m = null; try { m = localStorage.getItem("tiny-membre"); } catch (e) {} if (!m || (typeof MEMBRES === "object" && !MEMBRES.lire())) { location.replace("index.html"); return; } }
   const L = poche ? { ask: "index.html", match: "match.html", prat: "match.html#pratique", eq: "equipe.html", obs: "observateur.html", tab: "tableau.html" }
                   : { ask: "/", match: "/match", prat: "/match#pratique", eq: "/equipe", obs: "/observateur", tab: "/tableau" };
   /* Version d'essai (Brown en ligne, membres.js) : écran fermé pour ce membre ? */
@@ -184,9 +186,9 @@ if (GENRE.actif()) {
      Conseils : Canada Basketball, Athlete Development Model (zone et presse seulement après les bases, vers 13-15 ans filles, 14-16 ans garçons).
      plan = numéro dans PLANS, niveau = filtre de l'écran Jeux (correspondance choisie par Claude, à ajuster avec le coach) */
   const CATS = {
-    Atome: { age: "12-13 ans", conseil: "Homme à homme d'abord : pas de zone ni de presse à cet âge.", plan: 0, nomPlan: "Débutant, 60 min", niveau: "débutant", texte: "Les fondamentaux bien faits : dribble des deux mains, arrêt et pivot, passes, lay-up des deux côtés, tir de forme, position défensive et homme à homme simple. Le plaisir reste important." },
-    Benjamin: { age: "13-14 ans", conseil: "Homme à homme d'abord : la zone et la presse viennent plus tard.", plan: 1, nomPlan: "Intermédiaire, 75 min", niveau: "apprentissage", texte: "Les fondamentaux en mouvement et sous un peu de pression, le un contre un, les coupes et le donne et va, la défense d'aide, le rebond, la contre-attaque simple, et les règles d'équipe de base." },
-    Cadet: { age: "14-15 ans", conseil: "La zone et la presse s'ajoutent quand l'homme à homme est solide.", plan: 2, nomPlan: "Avancé, 90 min", niveau: "apprentissage", texte: "Les fondamentaux à vitesse de match, les écrans et le pick and roll, l'attaque contre la zone, la défense d'équipe (aide, rotations), la presse simple, les situations de fin de match et la condition physique." },
+    Atome: { age: "12-13 ans", conseil: "Homme à homme obligatoire : à Montréal, la zone est permise à partir de Cadet. La presse aussi vient plus tard.", plan: 0, nomPlan: "Débutant, 60 min", niveau: "débutant", texte: "Les fondamentaux bien faits : dribble des deux mains, arrêt et pivot, passes, lay-up des deux côtés, tir de forme, position défensive et homme à homme simple. Le plaisir reste important." },
+    Benjamin: { age: "13-14 ans", conseil: "Homme à homme obligatoire : à Montréal, la zone est permise à partir de Cadet. La presse vient plus tard.", plan: 1, nomPlan: "Intermédiaire, 75 min", niveau: "apprentissage", texte: "Les fondamentaux en mouvement et sous un peu de pression, le un contre un, les coupes et le donne et va, la défense d'aide, le rebond, la contre-attaque simple, et les règles d'équipe de base." },
+    Cadet: { age: "14-15 ans", conseil: "À Montréal, la zone est permise à partir de Cadet. Ajoute la zone et la presse quand l'homme à homme est solide.", plan: 2, nomPlan: "Avancé, 90 min", niveau: "apprentissage", texte: "Les fondamentaux à vitesse de match, les écrans et le pick and roll, l'attaque contre la zone, la défense d'équipe (aide, rotations), la presse simple, les situations de fin de match et la condition physique." },
     "Juvénile": { age: "15-18 ans", conseil: "Toutes les stratégies, sans oublier les fondamentaux.", plan: 3, nomPlan: "Compétition, 90 min", niveau: "compétition", texte: "Le jeu complet : systèmes d'attaque et de défense, lecture de jeu, préparation contre un adversaire, condition physique, leadership, et préparer celles qui veulent jouer au cégep." }
   };
   const CLE_CAT = "tiny-categorie";
@@ -200,11 +202,12 @@ if (GENRE.actif()) {
   const maCat = () => { if (verrou()) return verrou(); let c = null; try { c = localStorage.getItem(CLE_CAT); } catch (e) {} if (c === null && typeof MEMBRES === "object") c = (MEMBRES.lire() || {}).categorie; return c && Object.hasOwn(CATS, c) ? c : ""; };
   const blocCat = () => { const c = maCat(), d = infosCat(c);
     return `<div class="categorie"><div class="genre">${verrou() ? `<span>🔒 Mon équipe : <b>${GENRE.lire() === "garcons" ? "Garçons" : "Filles"} · ${c}</b> · Plan <b>${monNiveau()}</b></span>` : "Ma catégorie : " + Object.keys(CATS).map(n => `<button type="button" onclick="CATEGORIE.choisir('${n}')" aria-pressed="${n === c}" class="${n === c ? "ici" : ""}">${n}</button>`).join("")}</div>` +
-      (d ? `<div class="cat-carte"><b class="m-titre">${c} : quoi apprendre</b><div class="cat-infos"><span>🎂 ${d.age}</span><span>🏀 Ballon ${d.ballon}</span></div><p>${d.texte}</p><p class="cat-conseil">💡 ${d.conseil}</p><div class="cat-liens">${ferme("prat") || verrou() ? "" : `<button type="button" onclick="CATEGORIE.aller('prat')">📋 Plan de pratique<small>${d.nomPlan}</small></button>`}${ferme("eq") ? "" : `<button type="button" onclick="CATEGORIE.aller('eq')">📘 Jeux conseillés<small>Niveau ${d.niveau}</small></button>`}</div><p class="cat-source">Sources : RSEQ Montréal, saison 2026-2027 (âge, ballon) ; Canada Basketball (conseil).</p></div>` : "") + "</div>"; };
+      (d ? `<div class="cat-carte"><b class="m-titre">${c} : quoi apprendre</b><div class="cat-infos"><span>🎂 ${d.age}</span><span>🏀 Ballon ${d.ballon}</span></div><p>${d.texte}</p><p class="cat-conseil">💡 ${d.conseil}</p><div class="cat-liens">${ferme("prat") || verrou() ? "" : `<button type="button" onclick="CATEGORIE.aller('prat')">📋 Plan de pratique<small>${d.nomPlan}</small></button>`}${ferme("eq") ? "" : `<button type="button" onclick="CATEGORIE.aller('eq')">📘 Jeux conseillés<small>Niveau ${d.niveau === "apprentissage" ? "intermédiaire et avancé" : d.niveau}</small></button>`}</div><p class="cat-source">Sources : RSEQ Montréal, saison 2026-2027 (âge, ballon) ; Canada Basketball (conseil). Zone : vérifie le règlement de ta ligue.</p></div>` : "") + "</div>"; };
   window.CATEGORIE = {
     verrou, monNiveau,
     planPermis: i => !verrou() || NIV[monNiveau()].plan === i,
     niveauJeux: () => verrou() ? NIV[monNiveau()].niveau : "",
+    exosLimites: () => !!verrou() && !MEMBRES.lire().exos,
     /* Exercices : seulement ceux de son plan, sauf si « Tous » est choisi dans « Mes membres » (les jeux ne sont pas touchés ici) */
     exoPermis: id => !verrou() || !!MEMBRES.lire().exos || !(JEUX[id] || {}).fiche || PLANS[NIV[monNiveau()].plan].jeux.includes(id),
     /* La question du cahier qui donne le plan du membre */
@@ -219,7 +222,7 @@ if (GENRE.actif()) {
   const cartePlan = () => verrou() && !ferme("prat") ? `<div class="cat-liens mon-plan"><button type="button" onclick="CATEGORIE.aller('prat')">📋 Mon plan de pratique<small>${NIV[monNiveau()].nomPlan}</small></button></div>` : "";
   window.cartesAccueil = () => cartePlan() + '<div class="cartes">' + [
     ["match", "🏀", "J'ai un problème en match", "Choisis ce qui arrive, Brown te montre des jeux."],
-    ["prat", "🏋️", "Je prépare ma pratique", "Les plans et les exercices dessinés."],
+    ["prat", "🏋️", "Je prépare ma pratique", verrou() ? "Mon plan, mes exercices et mes pratiques." : "Les plans et les exercices dessinés."],
     ["eq", "📘", "Je choisis nos jeux", "Les jeux à apprendre à mon équipe."],
     ["tab", "✏️", "Je dessine un jeu", "Bouge les joueuses avec le doigt."],
     ["obs", "👀", "J'observe le match", "Touche ce qui arrive, Brown t'avertit."]

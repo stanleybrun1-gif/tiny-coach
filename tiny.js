@@ -207,7 +207,7 @@ DOCS.forEach(d => { const k = lettres(d.titre); if (!IDENTIQUES.has(k)) IDENTIQU
 const leconIdentique = q => IDENTIQUES.get(lettres(q)) || null;
 
 /* Catégorie verrouillée : les plans des autres catégories ne sont jamais montrés, on donne le sien */
-const estPlan = d => /^(Pratique (débutant|intermédiaire|avancée|compétition|de 120 minutes)\b|\d+ minutes\. 10 min|Pour 90 minutes : échauffement)/.test(d.reponse || "");
+const estPlan = d => /^(Pratique (débutant|intermédiaire|avancée|compétition|de 120 minutes)\b|\d+ minutes\. 10 min|Pour 90 minutes : échauffement|45 minutes( intenses)? : |10 minutes d'échauffement, 20 de fondamentaux)/.test(d.reponse || "");
 const monPlan = () => { const q = typeof window === "object" && window.CATEGORIE ? CATEGORIE.questionPlan() : ""; return q ? leconIdentique(q) : null; };
 
 function repondre(question) {

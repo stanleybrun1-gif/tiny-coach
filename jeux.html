@@ -484,7 +484,15 @@ addEventListener("hashchange", () => choisir(location.hash.slice(1)));
 choisir(location.hash.slice(1));
 { const et = new URLSearchParams(location.search).get("etape"); if (et) aller(Math.min(+et, E.length) - 1, false); }
 </script>
+<script src="plans.js"></script>
 <script src="membres.js"></script>
 <script src="menu.js"></script>
+<script>
+/* Membre avec un plan choisi pour lui : la liste montre seulement les exercices permis, sans titre vide */
+if (window.CATEGORIE && CATEGORIE.exosLimites()) {
+  let titre = null, reste = 0; const fin = () => { if (titre && !reste) titre.style.display = "none"; };
+  [...document.getElementById("liste").children].forEach(n => { if (n.tagName === "H2") { fin(); titre = n; reste = 0; } else if (CATEGORIE.exoPermis(n.dataset.id)) reste++; else n.style.display = "none"; }); fin();
+}
+</script>
 </body>
 </html>

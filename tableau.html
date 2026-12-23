@@ -62,6 +62,7 @@
 <div id="mes"><h3>📂 Mes dessins</h3><div id="listeMes"></div></div>
 <script src="jeux-data.js"></script>
 <script src="noms.js"></script>
+<script src="plans.js"></script>
 <script src="membres.js"></script>
 <script src="menu.js"></script>
 <script>
@@ -250,7 +251,9 @@ const choix = document.getElementById("choixJeu"), groupes = {};
 for (const id in JEUX) (groupes[JEUX[id].contre] = groupes[JEUX[id].contre] || []).push(id);
 for (const g in groupes) {
   const og = document.createElement("optgroup"); og.label = g;
-  groupes[g].forEach(id => { const o = document.createElement("option"); o.value = id; o.textContent = JEUX[id].titre; og.appendChild(o); });
+  /* Membre avec un plan choisi pour lui : seulement les exercices permis */
+  const permis = groupes[g].filter(id => !window.CATEGORIE || CATEGORIE.exoPermis(id)); if (!permis.length) continue;
+  permis.forEach(id => { const o = document.createElement("option"); o.value = id; o.textContent = JEUX[id].titre; og.appendChild(o); });
   choix.appendChild(og);
 }
 function chargerJeu(id) {

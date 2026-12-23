@@ -111,6 +111,7 @@ const FAMILLES = [
   ["Fin de match", "⏱️", "Pour finir un match serré."]
 ];
 const NIVEAUX = ["débutant", "apprentissage", "compétition"];
+const nomNiveau = n => n === "apprentissage" ? "intermédiaire et avancé" : n;   // mêmes mots que les plans
 const EQUIPES = [["petite", "🐇 Petite et rapide"], ["tireurs", "🎯 Bonnes tireuses"], ["pivot", "🗼 Bon pivot"]];
 const ETATS = ["", "🔴 À apprendre", "🟡 En cours", "🟢 Maîtrisé"];
 const NIV_ICO = { "débutant":"🟢", "apprentissage":"🟡", "compétition":"🔴" };
@@ -130,12 +131,12 @@ function puces(boite, liste, lire, ecrire) {
   liste.forEach(([v, nom]) => { const b = document.createElement("button"); b.textContent = nom; b.dataset.v = v;
     b.onclick = () => { ecrire(lire() === v ? "" : v); dessinerListe(); }; boite.appendChild(b); });
 }
-if (niveauFixe) $("fNiveau").hidden = true; else puces($("fNiveau"), NIVEAUX.map(n => [n, n[0].toUpperCase() + n.slice(1)]), () => niveau, v => niveau = v);
+if (niveauFixe) $("fNiveau").hidden = true; else puces($("fNiveau"), NIVEAUX.map(n => [n, nomNiveau(n)[0].toUpperCase() + nomNiveau(n).slice(1)]), () => niveau, v => niveau = v);
 puces($("fEquipe"), EQUIPES, () => equipe, v => equipe = v);
 
 function carte(id, etat) {
   const j = JEUX[id], m = JEUX_EQUIPE[id], b = document.createElement("button"); b.className = "jeu";
-  b.innerHTML = `<b>${j.titre}</b><small>${j.resume}</small><div class="bas"><span class="niv">${NIV_ICO[m.niveau] || ""} Niveau ${m.niveau}</span>${etat ? `<span class="puce s${etat}">${ETATS[etat]}</span>` : ""}${STATS()[id] ? `<span class="puce vert">✅ ${STATS()[id].fois} pratique${STATS()[id].fois > 1 ? "s" : ""}</span>` : ""}</div>`;
+  b.innerHTML = `<b>${j.titre}</b><small>${j.resume}</small><div class="bas"><span class="niv">${NIV_ICO[m.niveau] || ""} Niveau ${nomNiveau(m.niveau)}</span>${etat ? `<span class="puce s${etat}">${ETATS[etat]}</span>` : ""}${STATS()[id] ? `<span class="puce vert">✅ ${STATS()[id].fois} pratique${STATS()[id].fois > 1 ? "s" : ""}</span>` : ""}</div>`;
   b.onclick = () => { location.hash = id; }; return b;
 }
 function groupe(titre, texte, ids, etats) {
@@ -199,7 +200,7 @@ function dessinerAthletes(message) {
   for (let p = 1; p <= 5; p++) { const l = document.createElement("label"); l.innerHTML = `<span>${p}</span>${NOMS.POSTES[p]}`; const s = document.createElement("select");
     s.add(new Option("— personne —", "")); d.joueurs.forEach(j => s.add(new Option(j.nom, j.id))); s.value = d.cinq[p] || ""; s.onchange = () => { NOMS.placer(d, p, +s.value || null); sauver(); }; l.appendChild(s); c.appendChild(l); }
   z.appendChild(c);
-  titre("👥 Tous les athlètes", "Touche les positions que chacun peut jouer.");
+  titre("👥 Toute l'équipe", "Touche les positions de chaque joueuse.");
   const t = document.createElement("div"); t.className = "athletes";
   d.joueurs.forEach(j => { const r = document.createElement("div"), b = document.createElement("b"); b.textContent = j.nom; r.appendChild(b);
     for (let p = 1; p <= 5; p++) { const x = document.createElement("button"), oui = j.postes.includes(p); x.textContent = p; x.className = oui ? "actif" : ""; x.setAttribute("aria-pressed", oui); x.setAttribute("aria-label", j.nom + " : " + NOMS.POSTES[p]);
@@ -339,7 +340,7 @@ function suiviPratique(id) {
 /* Exercices pour apprendre le jeu + sources vérifiées (fiches du 2026-12-21) */
 function exosEtSources(c, src) {
   let h = "";
-  const ex = ((c && c.exos) || []).filter(x => JEUX[x]);
+  const ex = ((c && c.exos) || []).filter(x => JEUX[x] && (!window.CATEGORIE || CATEGORIE.exoPermis(x)));
   if (ex.length) h += `<section><h3>🏀 Les exercices pour l'apprendre</h3><ul>${ex.map(x => `<li><a href="#${x}">${JEUX[x].titre}</a></li>`).join("")}</ul></section>`;
   const s = (c && c.sources) || src || [];
   if (s.length) h += `<section><h3>📚 D'où vient l'info</h3><ul>${s.map(x => `<li>${x.region ? x.region + " — " : ""}<a href="${x.url}" target="_blank" rel="noopener">${x.nom}</a></li>`).join("")}</ul></section>`;
@@ -351,11 +352,11 @@ function dessinerCote(id, erreur) {
   if (!m) { const f = j.fiche;
     z.innerHTML = `<section id="pSuivi"></section><section><h3>ℹ️ ${f ? "L'exercice" : "Le dessin"}</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${j.contre}</span>${f ? `<span class="puce">👥 ${f.joueurs}</span><span class="puce">${f.minutes} min</span>` : ""}</div>${j.resume}</section>` +
       (f ? `<section><h3>⚠️ L'erreur à surveiller</h3>${f.erreur}</section><section><h3>🔧 Adapter</h3><ul><li><b>Plus facile :</b> ${f.facile}</li><li><b>Plus dur :</b> ${f.dur}</li></ul></section>` : "") +
-      (c ? `<section><h3>📏 Les règles</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${c.niveau}</span></div><ul>${li(c.regles)}</ul></section>` + (c.si && c.si.length ? `<section><h3>🔁 ${j.nous === "def" ? "Si l'attaque s'adapte" : "Si la défense s'adapte"}</h3><ul>${li(c.si)}</ul></section>` : "") + `<section><h3>🏋️ Comment l'enseigner</h3><ol>${li(c.enseigner)}</ol></section>` : "") +
+      (c ? `<section><h3>📏 Les règles</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${nomNiveau(c.niveau)}</span></div><ul>${li(c.regles)}</ul></section>` + (c.si && c.si.length ? `<section><h3>🔁 ${j.nous === "def" ? "Si l'attaque s'adapte" : "Si la défense s'adapte"}</h3><ul>${li(c.si)}</ul></section>` : "") + `<section><h3>🏋️ Comment l'enseigner</h3><ol>${li(c.enseigner)}</ol></section>` : "") +
       exosEtSources(c, j.sources);
     return suiviPratique(id); }
   z.innerHTML = `<section id="pSuivi"></section><section id="suivi"></section>
-    <section><h3>ℹ️ Le jeu</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${m.famille}</span><span class="puce">${m.niveau}</span>${m.equipe.map(q => `<span class="puce">${EQUIPES.find(x => x[0] === q)[1]}</span>`).join("")}</div>${j.resume}</section>` +
+    <section><h3>ℹ️ Le jeu</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${m.famille}</span><span class="puce">${nomNiveau(m.niveau)}</span>${m.equipe.map(q => `<span class="puce">${EQUIPES.find(x => x[0] === q)[1]}</span>`).join("")}</div>${j.resume}</section>` +
     (c ? `<section><h3>📏 Les règles</h3><ul>${li(c.regles)}</ul></section><section><h3>🛡️ Si la défense s'adapte</h3><ul>${li(c.si)}</ul></section><section><h3>🏋️ Comment l'enseigner</h3><ol>${li(c.enseigner)}</ol></section>` : "") +
     exosEtSources(c);
   const s = $("suivi");

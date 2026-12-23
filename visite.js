@@ -8,7 +8,7 @@ const VISITE = (() => {
     { img: null, mission: true, tag: "NOTRE MISSION", titre: "Pourquoi Brown ?",
       texte: `Aider chaque entraîneur et chaque entraîneuse de basket, d'équipes de filles comme de garçons, à mieux préparer ses pratiques et à prendre les bonnes décisions en match.<br><br>Brown donne des <b>réponses claires</b>, et des jeux et exercices <b>dessinés</b>, faciles à montrer aux athlètes. Chaque dessin a sa source (FIBA et d'autres).<br><br>Simple, en français, dans ta poche, même sans Internet au gymnase.<br><br><b>Le coach, c'est toi. Brown t'aide.</b>` },
     { img: "visite/1-accueil.jpg", tag: "SYSTÈME EN LIGNE", titre: `Bienvenue, ${nom()}`,
-      texte: `Brown est ton assistant de coach. Tout part de cet écran : 5 gros boutons, et une barre pour écrire ta question.` },
+      texte: `Brown est ton assistant de coach. Tout part de cet écran : de gros boutons, et une barre pour écrire ta question.` },
     { img: "visite/2-question.jpg", tag: "MODULE 01 · QUESTIONS", titre: "Demande, Brown répond",
       texte: `Écris comme au gymnase : « Comment battre une zone 2-3 ? » Brown répond avec son cahier de leçons et te propose des jeux à voir en 2D.` },
     { img: "visite/3-match.jpg", tag: "MODULE 02 · EN MATCH", titre: "Un problème ? Un jeu.",
@@ -16,7 +16,7 @@ const VISITE = (() => {
     { img: "visite/5-jeu.jpg", tag: "MODULE 03 · JEUX DESSINÉS", titre: "Le jeu, étape par étape",
       texte: `Chaque jeu est animé étape par étape. Mets les prénoms de ${garcons() ? "tes joueurs" : "tes joueuses"} dans « Mon équipe » : ils apparaissent sur le terrain.` },
     { img: "visite/4-pratique.jpg", tag: "MODULE 04 · PRATIQUES", titre: "Ta pratique, prête",
-      texte: `Pars d'un plan tout fait ou construis le tien avec plus de 110 exercices dessinés, chacun avec sa fiche et sa source.` },
+      texte: CATEGORIE.exosLimites() ? `Pars de ton plan ou construis ta pratique avec tes exercices dessinés, chacun avec sa fiche et sa source.` : `Pars d'un plan tout fait ou construis le tien avec plus de 110 exercices dessinés, chacun avec sa fiche et sa source.` },
     { img: null, tag: "DERNIÈRE ÉTAPE", titre: "Brown dans ta poche",
       texte: `<b>iPhone</b> : touche <b>Partager</b> ⬆️ puis <b>« Sur l'écran d'accueil »</b>.<br><b>Android</b> : touche <b>⋮</b> puis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.<br>Ensuite, Brown marche même <b>sans Internet</b>, au gymnase.` }
   ];
