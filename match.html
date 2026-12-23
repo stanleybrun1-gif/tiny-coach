@@ -113,11 +113,13 @@ const MODES = {
 const $ = id => document.getElementById(id);
 const pratique = () => location.hash.startsWith("#pratique");
 const ids = p => p.ids ? p.ids : p.plan ? p.plan.jeux.filter(id => JEUX[id]) : Object.keys(JEUX).filter(id => p.contre.includes(JEUX[id].contre)).concat((p.aussi || []).filter(id => JEUX[id]));
+/* Membre avec une catégorie verrouillée : seulement le plan de sa catégorie */
+const permis = p => !p.plan || !window.CATEGORIE || CATEGORIE.planPermis(PLANS.indexOf(p.plan));
 const zone = document.getElementById("problemes");
 function afficher(g) {
   zone.innerHTML = "";
   document.querySelectorAll("#groupes button").forEach(b => b.classList.toggle("actif", b.dataset.g === g));
-  PROBLEMES.filter(p => p.g === g).forEach(p => {
+  PROBLEMES.filter(p => p.g === g && permis(p)).forEach(p => {
     const n = ids(p).length; if (!n) return;
     const b = document.createElement("button"); b.className = "tuile";
     b.innerHTML = `<div class="ico">${p.ico}</div><b>${p.nom}</b><small>${p.plan || pratique() ? n + " exercice" + (n > 1 ? "s" : "") : n + " jeu" + (n > 1 ? "x" : "")}</small>`;
@@ -128,13 +130,13 @@ function afficher(g) {
 function mode() {
   const m = MODES[pratique() ? "pratique" : "match"];
   $("grosTitre").innerHTML = m.titre; $("cherche").value = ""; $("groupes").innerHTML = "";
-  m.onglets.forEach(([g, nom]) => { const b = document.createElement("button"); b.dataset.g = g; b.textContent = nom; b.onclick = () => { $("cherche").value = ""; afficher(g); }; $("groupes").appendChild(b); });
+  m.onglets.forEach(([g, nom]) => { const b = document.createElement("button"); b.dataset.g = g; b.textContent = g === "L" && window.CATEGORIE && CATEGORIE.verrou() ? "📋 Mon plan" : nom; b.onclick = () => { $("cherche").value = ""; afficher(g); }; $("groupes").appendChild(b); });
   fermer(); afficher(m.onglets[0][0]); restaurer();
 }
 /* Un dessin ouvert = une étape dans l'historique : le retour du navigateur ramène à la liste. */
 function entrer(v) { history.pushState({ vue:v }, "", location.href); restaurer(); }
 function restaurer() {
-  const v = history.state && history.state.vue; if (!v) return fermer();
+  const v = history.state && history.state.vue; if (!v || (!v.ids && !(PROBLEMES[v.p] && permis(PROBLEMES[v.p])))) return fermer();
   ouvrir(v.ids ? { nom:"Recherche", ids:v.ids } : PROBLEMES[v.p], v.id);
 }
 /* Change le dessin sans ajouter d'étape à l'historique */

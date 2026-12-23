@@ -93,7 +93,7 @@ const VISITE = (() => {
   /* Après la visite : « Qu'est-ce que tu veux apprendre du basketball ? » (chaque choix a une vraie leçon dans Brown) */
   const CHOIX = [["🛡️", "Attaquer une zone 2-3", "Comment attaquer une zone 2-3 ?"], ["⚡", "Casser une presse", "Comment casser une presse ?"],
     ["🔁", "Défendre le pick and roll", "Comment défendre le pick and roll ?"], ["📦", "Gagner les rebonds", "Comment boxer au rebond ?"],
-    ["🎯", "Améliorer le tir", "Comment améliorer mon tir ?"], ["📋", "Un plan de pratique", "Un plan de pratique débutant ?"]];
+    ["🎯", "Améliorer le tir", "Comment améliorer mon tir ?"], ["📋", "Un plan de pratique", CATEGORIE.questionPlan() || "Un plan de pratique débutant ?"]];
   function apprendre() {
     if (!document.getElementById("v-style")) { const s = document.createElement("style"); s.id = "v-style"; s.textContent = css; document.head.appendChild(s); }
     const d = document.createElement("div"); d.id = "visite";

@@ -84,7 +84,7 @@ const $ = id => document.getElementById(id);
 const IDEES = [
   "Comment attaquer une zone 2-3 ?",
   "Comment casser une presse ?",
-  "Un plan de pratique débutant ?",
+  CATEGORIE.questionPlan() || "Un plan de pratique débutant ?",
   "C'est quoi la règle des 3 secondes ?",
 ];
 let historique = JSON.parse(localStorage.getItem("tiny-poche") || "[]");

@@ -191,12 +191,18 @@ if (GENRE.actif()) {
   };
   const CLE_CAT = "tiny-categorie";
   /* Sans choix sur l'appareil : la catégorie prévue pour ce membre dans « Mes membres » (« - » = le coach a enlevé son choix) */
-  const maCat = () => { let c = null; try { c = localStorage.getItem(CLE_CAT); } catch (e) {} if (c === null && typeof MEMBRES === "object") c = (MEMBRES.lire() || {}).categorie; return c && Object.hasOwn(CATS, c) ? c : ""; };
+  /* Verrou (2026-12-23) : équipe et catégorie choisies dans « Mes membres » : le membre ne peut pas les changer et voit seulement le plan de sa catégorie */
+  const verrou = () => { const m = typeof MEMBRES === "object" && MEMBRES.lire(); return m && m.genreFixe && m.categorie && Object.hasOwn(CATS, m.categorie) ? m.categorie : ""; };
+  const maCat = () => { if (verrou()) return verrou(); let c = null; try { c = localStorage.getItem(CLE_CAT); } catch (e) {} if (c === null && typeof MEMBRES === "object") c = (MEMBRES.lire() || {}).categorie; return c && Object.hasOwn(CATS, c) ? c : ""; };
   const blocCat = () => { const c = maCat(), d = CATS[c];
-    return `<div class="categorie"><div class="genre">Ma catégorie : ${Object.keys(CATS).map(n => `<button type="button" onclick="CATEGORIE.choisir('${n}')" aria-pressed="${n === c}" class="${n === c ? "ici" : ""}">${n}</button>`).join("")}</div>` +
+    return `<div class="categorie"><div class="genre">${verrou() ? `<span>🔒 Mon équipe : <b>${GENRE.lire() === "garcons" ? "Garçons" : "Filles"} · ${c}</b></span>` : "Ma catégorie : " + Object.keys(CATS).map(n => `<button type="button" onclick="CATEGORIE.choisir('${n}')" aria-pressed="${n === c}" class="${n === c ? "ici" : ""}">${n}</button>`).join("")}</div>` +
       (d ? `<div class="cat-carte"><b class="m-titre">${c} : quoi apprendre</b><div class="cat-infos"><span>🎂 ${d.age}</span><span>🏀 Ballon ${d.plan > 1 && GENRE.lire() === "garcons" ? 7 : 6}</span></div><p>${d.texte}</p><p class="cat-conseil">💡 ${d.conseil}</p><div class="cat-liens">${ferme("prat") ? "" : `<button type="button" onclick="CATEGORIE.aller('prat')">📋 Plan de pratique<small>${d.nomPlan}</small></button>`}${ferme("eq") ? "" : `<button type="button" onclick="CATEGORIE.aller('eq')">📘 Jeux conseillés<small>Niveau ${d.niveau}</small></button>`}</div><p class="cat-source">Sources : RSEQ Montréal, saison 2026-2027 (âge, ballon) ; Canada Basketball (conseil).</p></div>` : "") + "</div>"; };
   window.CATEGORIE = {
-    choisir(n) { try { localStorage.setItem(CLE_CAT, maCat() === n ? "-" : n); } catch (e) {} const s = document.querySelector(".categorie"); if (s) s.outerHTML = blocCat(); },
+    verrou,
+    planPermis: i => !verrou() || CATS[verrou()].plan === i,
+    /* La question du cahier qui donne le plan de la catégorie verrouillée */
+    questionPlan: () => verrou() ? "Un plan de pratique " + ["débutant", "intermédiaire", "avancé", "compétition"][CATS[verrou()].plan] + " ?" : "",
+    choisir(n) { if (verrou()) return; try { localStorage.setItem(CLE_CAT, maCat() === n ? "-" : n); } catch (e) {} const s = document.querySelector(".categorie"); if (s) s.outerHTML = blocCat(); },
     aller(k) { const d = CATS[maCat()]; if (!d) return; try { sessionStorage.setItem("tiny-ouvre-" + k, k === "prat" ? d.plan : d.niveau); } catch (e) {} location.href = L[k]; }
   };
   /* L'écran d'arrivée lit la demande une seule fois */

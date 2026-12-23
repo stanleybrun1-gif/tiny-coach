@@ -12,6 +12,8 @@ const MEMBRES = (() => {
   /* Le membre connecté : on garde seulement son empreinte, ses réglages viennent toujours de CONFIG (le panneau peut les changer) */
   const brut = () => { try { return JSON.parse(localStorage.getItem(CLE)); } catch (e) { return null; } };
   const lire = () => { const b = brut(); const m = b && b.h && LISTE.find(x => x.h === b.h); return m && !fini(m) ? m : null; };
+  /* Équipe verrouillée : le choix fait dans « Mes membres » gagne toujours, même s'il change après l'entrée */
+  { const m = lire(); if (m && m.genreFixe) try { localStorage.setItem("tiny-genre", m.genre); localStorage.removeItem("tiny-categorie"); } catch (e) {} }
   const termine = () => { const b = brut(); const m = b && b.h && LISTE.find(x => x.h === b.h); return fini(m); };
   const ouvert = k => { const m = lire(); return !m || !m.essai || (m.essai.ouverts || []).includes(k); };
   const dateFr = iso => { const [a, mo, j] = iso.split("-").map(Number); return (j === 1 ? "1er" : j) + " " + ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][mo - 1] + " " + a; };

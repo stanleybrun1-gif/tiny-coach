@@ -206,9 +206,14 @@ const IDENTIQUES = new Map();
 DOCS.forEach(d => { const k = lettres(d.titre); if (!IDENTIQUES.has(k)) IDENTIQUES.set(k, d); });
 const leconIdentique = q => IDENTIQUES.get(lettres(q)) || null;
 
+/* Catégorie verrouillée : les plans des autres catégories ne sont jamais montrés, on donne le sien */
+const estPlan = d => /^(Pratique (débutant|intermédiaire|avancée|compétition|de 120 minutes)\b|\d+ minutes\. 10 min|Pour 90 minutes : échauffement)/.test(d.reponse || "");
+const monPlan = () => { const q = typeof window === "object" && window.CATEGORIE ? CATEGORIE.questionPlan() : ""; return q ? leconIdentique(q) : null; };
+
 function repondre(question) {
   const appel = question; question = situation(sansAppel(question));
   if (appel.trim() && !question.trim()) return { texte: "Oui, je t'écoute.", sources: [], jeux: [] };
+  const mien = monPlan(), permise = d => !mien || !estPlan(d) || d.reponse === mien.reponse;
   let trouves = chercher(question);
   if (!trouves.length) trouves = [leconIdentique(question)].filter(Boolean);
   if (!trouves.length)
@@ -222,7 +227,7 @@ function repondre(question) {
     const sujet = (question.slice(0, mn.index) + question.slice(mn.index + mn[0].length)).replace(/^[ ?,]+|[ ?,]+$/g, "");
     const mots = new Set(normaliser(sujet).filter(m => !["exercice", "jeu", "basket", "donne", "moi", "idee"].includes(m)));
     const touche = t => [...new Set(normaliser(t))].some(m => mots.has(m));
-    const cands = chercher(sujet || "exercice", 120).filter(d => d.niveaux.includes(niv));
+    const cands = chercher(sujet || "exercice", 120).filter(d => d.niveaux.includes(niv) && permise(d));
     const dansTitre = cands.filter(d => !mots.size || touche(d.titre));
     const bons = (dansTitre.length ? dansTitre : cands.filter(d => touche(d.reponse))).slice(0, 3);
     if (bons.length) {
@@ -256,17 +261,20 @@ function repondre(question) {
 
   /* Pas de leçon exacte : les leçons les plus proches, sans rien inventer */
   if (texte === null) {
-    trouves = trouves.slice(0, 3);
+    trouves = trouves.filter(permise).slice(0, 3);
+    if (!trouves.length) trouves = [mien];
     texte = "Je n'ai pas de leçon exacte pour ça. Voici ce qui s'en rapproche :\n" +
       trouves.map(d => `• ${d.titre.replace(/[ ?]+$/, "")} — ${d.reponse}`).join("\n");
     meilleur = { reponse: null };
   }
+  let intro = "";
+  if (mien && estPlan(meilleur)) { if (!permise(meilleur)) intro = `Voici le plan de ta catégorie (${CATEGORIE.verrou()}) :\n`; meilleur = mien; texte = mien.reponse; }
   const garde = texte === meilleur.reponse ? [meilleur] : trouves;
   const sources = [...new Set(garde.map(d => `Leçon : « ${d.titre} »`))];
   const jeux = [...new Set(garde.flatMap(d => d.jeux || []))]
     .filter(id => typeof JEUX === "undefined" || JEUX[id])
     .map(id => ({ id, titre: typeof JEUX !== "undefined" && JEUX[id] ? JEUX[id].titre : id }));
-  return { texte, sources, jeux };
+  return { texte: intro + texte, sources, jeux };
 }
 
 if (typeof module !== "undefined") module.exports = { repondre, chercher, normaliser, ressemblance };
