@@ -159,7 +159,7 @@ function ouvrir(p, choisi) {
   const l = document.getElementById("jeux"); l.innerHTML = ""; document.body.classList.remove("voirPlan");
   if (p.plan) {
     const b = document.createElement("button"); b.className = "lePlan"; b.innerHTML = "📋 Le plan complet<small>Les étapes et les minutes</small>";
-    $("plan").innerHTML = "<h2>" + p.ico + " " + p.plan.nom + "</h2>" + p.plan.texte.split("\n").map(x => "<p>" + x.replace(/^(\d\)[^:]*:|Fin :)/, "<b>$1</b>") + "</p>").join("");
+    $("plan").innerHTML = "<h2>" + p.ico + " " + p.plan.nom + "</h2>" + p.plan.texte.split("\n").map(x => "<p>" + x.replace(/^(\d\)[^:]*:|Fin :|Pause eau)/, "<b>$1</b>") + "</p>").join("");
     b.onclick = () => { document.querySelectorAll("#jeux button").forEach(x => x.classList.toggle("actif", x === b)); document.body.classList.add("voirPlan"); noter(null); charger("about:blank"); };
     l.appendChild(b); if (!choisi) b.onclick();
   }
@@ -169,6 +169,8 @@ function ouvrir(p, choisi) {
     b.onclick = () => montrer(id); l.appendChild(b);
     if (!k && !p.plan && !choisi) montrer(id);
   });
+  /* Pour varier : d'autres exercices du même niveau, à échanger dans le plan */
+  if (p.plan && p.plan.varier) p.plan.varier.filter(id => JEUX[id]).forEach(id => { const b = document.createElement("button"); b.dataset.id = id; b.innerHTML = "🔄 " + JEUX[id].titre + "<small>Pour varier · ⏱️ " + JEUX[id].fiche.minutes + " min</small>"; b.onclick = () => montrer(id); l.appendChild(b); });
   if (choisi) montrer(choisi);
 }
 function noter(id) { const v = history.state && history.state.vue; if (v) history.replaceState({ vue:{ ...v, id } }, "", location.href); }
