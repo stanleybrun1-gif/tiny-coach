@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brown — préparation USA</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; min-height:100%; background:var(--fond); color:var(--texte); font-family:-apple-system, system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:14px 14px 30px; }
+  header { display:flex; align-items:center; gap:12px; } h1 { font-size:22px; line-height:1.2; margin:0; }
+  .retour { flex:none; background:var(--carte); color:var(--texte); border:1px solid var(--bord); border-radius:14px; font:inherit; font-size:15px; padding:10px 14px; text-decoration:none; }
+  nav.onglets { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  nav.onglets button, .choix button { background:var(--carte); color:var(--texte); border:2px solid var(--bord); border-radius:14px; font:inherit; font-size:15px; font-weight:700; padding:10px 13px; min-height:44px; cursor:pointer; }
+  nav.onglets button.ici, .choix button.ici { border-color:var(--orange); color:var(--orange); }
+  .choix { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:16px 18px; margin:0 0 12px; }
+  h2 { font-size:20px; margin:20px 0 10px; color:var(--orange); } h3 { font-size:18px; margin:0 0 6px; }
+  p, li { font-size:16px; line-height:1.5; margin:6px 0 0; } ul { margin:6px 0 0; padding-left:20px; } .doux { color:var(--doux); font-size:14px; }
+  .jour { display:flex; gap:12px; padding:11px 0; border-top:1px solid var(--bord); font-size:16px; line-height:1.4; } .jour:first-child { border:0; } .jour b { flex:0 0 92px; color:var(--orange); }
+  .exo { display:flex; width:100%; align-items:center; gap:10px; background:none; color:var(--texte); border:0; border-top:1px solid var(--bord); font:inherit; font-size:16px; text-align:left; padding:11px 0; min-height:46px; } button.exo { cursor:pointer; }
+  .exo span:first-child { flex:1; } .exo small { color:var(--doux); font-size:14px; white-space:nowrap; } button.exo small::after { content:"  ▶"; color:var(--orange); }
+  a { color:#3fe0d0; } label { display:block; font-size:15px; margin:10px 0 4px; }
+  input, select { width:100%; background:#07343b; color:var(--texte); border:2px solid var(--bord); border-radius:12px; font:inherit; font-size:16px; padding:10px 12px; }
+  .oui { margin-top:12px; width:100%; background:var(--orange); color:#07343b; border:0; border-radius:14px; font:inherit; font-weight:700; font-size:16px; padding:13px; cursor:pointer; }
+  .essai { display:flex; gap:10px; align-items:center; border-top:1px solid var(--bord); padding:8px 0; font-size:15px; } .essai span { flex:1; } .essai button { background:none; border:0; color:var(--doux); font-size:18px; min-width:44px; min-height:40px; cursor:pointer; }
+  #dessin { position:fixed; inset:0; z-index:20; background:#04262b; display:none; flex-direction:column; } #dessin.on { display:flex; } #dessin header { padding:10px 12px; } #dessin h1 { font-size:17px; } #dessin iframe { flex:1; border:0; width:100%; }
+</style>
+</head>
+<body>
+<main>
+  <header><a class="retour" id="accueil" href="index.html">◀ Accueil</a><h1>🇺🇸 Préparation USA : le basket</h1></header>
+  <nav class="onglets" id="onglets"></nav>
+  <div id="vue"></div>
+</main>
+<div id="dessin" role="dialog" aria-modal="true"><header><button class="retour" id="fermer" type="button">◀ Retour</button><h1 id="dTitre"></h1></header><iframe id="cadre" title="Dessin de l'exercice"></iframe></div>
+<script src="jeux-data.js"></script>
+<script src="plans.js"></script>
+<script src="membres.js"></script>
+<script src="menu.js"></script>
+<script>
+/* Préparation USA : le basket (2026-12-23). Contenu vérifié sur le web ; sources affichées en bas de chaque onglet.
+   La semaine et les minutes sont une proposition de Claude (pas un programme officiel). */
+const $ = id => document.getElementById(id);
+{ const v = window.CATEGORIE && CATEGORIE.verrou(); if (v && v !== "Juvénile") location.replace($("accueil").getAttribute("href")); }
+const prat = typeof MEMBRES !== "object" || MEMBRES.ouvert("prat");
+const S = { usab: ["USA Basketball : heures, repos, sommeil", "https://www.usab.com/play/youth-basketball-guidelines"], nsca: ["NSCA : la musculation chez les jeunes", "https://www.nsca.com/globalassets/about/position-statements/position_stand_youth_resistance_training---2009.pdf"],
+  shred: ["Étude SHRed : échauffement de prévention", "https://pubmed.ncbi.nlm.nih.gov/34972488/"], s17: ["Les 17 largeurs", "https://onlinebasketballplaybook.com/ask-the-coach/practice/what-are-17s-in-basketball-conditioning/"],
+  clip: ["Coach's Clipboard : actions et lectures", "https://www.coachesclipboard.net/modern-offensive-basketball-toolkit.html"], tirs: ["Coach's Clipboard : jeux de tir", "https://www.coachesclipboard.net/TeamShootingDrills.html"],
+  miller: ["Archie Miller : tir en 2 minutes", "https://coachingtoolbox.net/archie-miller-shooting-drill"], bfc: ["Basketball For Coaches : exercices des arrières", "https://www.basketballforcoaches.com/basketball-drills-for-guards/"],
+  psb: ["Pro Skills Basketball : feintes, force, rythme", "https://proskillsbasketball.com/nba-final-four-guard-skills-workout-craft-power-pace/"], ncsa: ["NCSA : ce que les coachs regardent", "https://www.ncsasports.org/mens-basketball/recruiting-guidelines"] };
+const sources = (...k) => '<p class="doux">Sources : ' + k.map(x => `<a href="${S[x][1]}" target="_blank" rel="noopener">${S[x][0]}</a>`).join(" · ") + "</p>";
+const exo = (id, min) => { const j = JEUX[id]; if (!j) return ""; const d = `<span>${j.titre}</span><small>${min || j.fiche.minutes + " min"}</small>`; return prat ? `<button type="button" class="exo" data-exo="${id}">${d}</button>` : `<div class="exo">${d}</div>`; };
+const libre = (t, min) => `<div class="exo"><span>${t}</span><small>${min}</small></div>`;
+const carte = (t, h) => `<section class="carte"><h3>${t}</h3>${h}</section>`;
+
+const SEMAINES = {
+  "En saison": [["Lundi", "Séance « Défense et physique », puis force (30 min)"], ["Mardi", "Pratique d'équipe"], ["Mercredi", "Séance « Dribble et 1 contre 1 », puis force (30 min)"], ["Jeudi", "Pratique d'équipe"], ["Vendredi", "Séance « Tir », sans se fatiguer les jambes"], ["Samedi", "Match"], ["Dimanche", "Repos complet"]],
+  "L'été": [["Lundi", "Séance « Dribble et 1 contre 1 », puis force (30 min)"], ["Mardi", "Séance « Tir »"], ["Mercredi", "Séance « Défense et physique », puis force (30 min)"], ["Jeudi", "Repos, ou marche et étirements"], ["Vendredi", "Séance « Tir », puis force (30 min)"], ["Samedi", "Petits matchs : 1 contre 1, 2 contre 2, 3 contre 3"], ["Dimanche", "Repos complet"]] };
+/* [identifiant ou texte, minutes] : total 45 par séance */
+const SEANCES = {
+  "Tir": [["ex-mikan", 3], ["ex-p2-mouvement", 16, "2 × 8 min"], ["ex-w1-tir-dribble", 8], ["ex-p2-feinte", 6], ["ex-autour-monde", 8], ["Lancers francs", 4]],
+  "Dribble et 1 contre 1": [["ex-slalom", 6], ["ex-p1-pression", 6], ["ex-1c1-aile", 12, "2 × 6 min"], ["ex-w2-coin", 8], ["ex-tt-zigzag", 6], ["Lancers francs", 7]],
+  "Défense et physique": [["ex-tt-zigzag", 6], ["ex-closeout", 6], ["ex-w4-rebond-retard", 6], ["ex-r-superman", 3], ["ex-v-sortie", 6], ["ex-agilite", 5], ["ex-tt-navette", 5], ["Lancers francs", 8]] };
+const POSITIONS = {
+  "Meneuse": ["Pick and roll, peu de ballons perdus, défense sur la porteuse de balle.", ["ex-p1-lire-pnr", "ex-p1-pression", "ex-p1-piege", "ex-p1-penetre-coin", "ex-w3-lire-mains"]],
+  "Arrière et ailière": ["Tir à 3 points, jeu sans ballon, défendre plusieurs positions.", ["ex-p2-tir-ecran", "ex-flare", "ex-p2-mouvement", "ex-p3-aile-ca", "ex-closeout", "ex-p2-defendre"]],
+  "Intérieure": ["Bons écrans, rebonds, protéger le panier, finir près du cercle.", ["ex-p5-roll", "ex-p4-pick-pop", "ex-w3-decisions-poste", "ex-p5-crochet", "ex-p5-proteger", "ex-w4-rebond-retard"]] };
+/* nom, quand, comment, pour s'exercer, exercice dessiné */
+const MOUVEMENTS = {
+  "Avec le ballon": [
+    ["Changement de rythme (hésitation)", "La défenseuse recule ou se détend.", "Ralentis, relève un peu la tête et les épaules, puis repars d'un coup.", "3 fois de chaque côté, puis finis au panier."],
+    ["Crossover", "Elle est trop d'un côté.", "Change de main bas et vite devant toi, puis protège le ballon avec ton corps.", "Autour des cônes, 3 séries.", "ex-slalom"],
+    ["Pas jab", "Tu reçois le ballon, face à elle.", "Petit pas rapide vers elle. Elle recule : tir. Elle ne bouge pas : départ. Elle avance trop : départ croisé.", "10 fois, en changeant de réponse.", "ex-p3-triple"],
+    ["Virevolte (spin)", "Elle te coupe la route.", "Plante le pied avant, tourne en arrière, ballon près du corps.", "Lentement d'abord, puis contre une défenseuse."]],
+  "Finir au panier": [
+    ["Euro step", "Une aide arrive devant toi.", "Un pas d'un côté, un pas de l'autre, puis lay-up. Garde le ballon loin d'elle.", "Un dribble, puis euro step, des deux côtés."],
+    ["Floater", "Une grande joueuse protège le panier.", "Lance le ballon haut et doux, à environ 2 ou 3 mètres du panier.", "2 minutes sans arrêt, en changeant d'angle. Compte tes paniers."],
+    ["Lay-up de l'autre pied", "Elle attend ton pas habituel.", "Saute du pied « inhabituel » pour finir un temps plus tôt.", "3 séries de chaque côté."],
+    ["Finir avec contact", "Elle est collée à ta hanche.", "Garde l'équilibre, deux pieds au sol si possible, et finis fort avec la planche.", "Quelqu'un te touche doucement avec un coussin."],
+    ["Lay-up renversé", "Elle protège le côté proche.", "Passe sous le panier et finis de l'autre côté : le cercle te protège.", "5 de chaque côté.", "ex-l-renverse"]],
+  "Créer son tir": [
+    ["Arrêt et tir (pull-up)", "Elle recule pour protéger le panier.", "Un ou deux dribbles vers le coin de la ligne des lancers francs, arrêt équilibré, tir.", "Jusqu'à 20 paniers réussis, d'un coin à l'autre.", "ex-w1-tir-dribble"],
+    ["Step-back", "Elle est collée à toi.", "Pousse sur le pied avant, recule d'un pas, retrouve l'équilibre, tire.", "Lentement d'abord, sans marcher."],
+    ["Feinte de tir", "Elle saute ou court trop vite vers toi.", "Montre le ballon sans te relever, laisse-la passer, puis un dribble.", "10 fois.", "ex-p2-feinte"]],
+  "Sans ballon": [
+    ["Porte arrière", "Elle bloque la passe.", "Un pas vers le ballon, puis coupe vite derrière elle.", "Des deux côtés.", "ex-backdoor"],
+    ["Sortie d'écran", "Une coéquipière te fait un écran vers le bas.", "Lis la défenseuse. Elle suit derrière : tourne vers le panier. Elle passe dessous : éloigne-toi et tire. Elle bloque la sortie : porte arrière.", "La défense change de choix à chaque fois.", "ex-p2-tir-ecran"],
+    ["Écran d'écartement (flare)", "Ta défenseuse aide vers le ballon.", "Éloigne-toi du ballon derrière l'écran, mains prêtes à tirer.", "5 de chaque côté.", "ex-flare"]],
+  "À deux : pick and roll et passe à la main": [
+    ["Refuser l'écran", "Elle se place déjà du côté de l'écran.", "Pars de l'autre côté, tout droit au panier.", "Une fois sur trois, refuse.", "ex-p1-lire-pnr"],
+    ["Rouler ou s'écarter", "Les deux défenseuses suivent le ballon.", "La poseuse d'écran roule au panier, ou s'écarte pour tirer.", "5 fois chaque choix.", "ex-p4-pick-pop"],
+    ["Filer avant l'écran (slip)", "La défense change ou sort trop tôt.", "Fais semblant de poser l'écran, puis coupe au panier.", "Au signal du coach.", "ex-sc-slip"],
+    ["Passe à la main", "Tu veux donner de la vitesse à une coéquipière.", "Donne le ballon, ou garde-le si la défense part trop vite.", "Donne deux fois, garde une fois.", "ex-handoff"]],
+  "Près du panier": [
+    ["Drop step", "Elle est d'un seul côté dans ton dos.", "Grand pas de l'autre côté, un dribble, finis fort.", "5 de chaque côté.", "ex-drop-step"],
+    ["Up and under", "Elle saute sur ta feinte.", "Feinte de tir, puis passe sous elle en gardant ton pied de pivot.", "5 de chaque côté."],
+    ["Crochet", "Une grande joueuse est derrière toi.", "Épaule entre elle et le ballon, tire d'une main, doucement.", "Des deux mains.", "ex-p5-crochet"]] };
+const TESTS = {
+  "Le 45": { aide: "9 positions, un tir à 3 points et un tir à mi-distance à chaque position. 3 points et 2 points par panier.", unite: "points sur 45", max: 45 },
+  "Tir en 2 minutes": { aide: "5 positions, du coin à l'autre coin, puis retour. 2 paniers de suite pour avancer. Compte les positions réussies.", unite: "positions", max: 40 },
+  "20 paniers en pull-up": { aide: "Un ou deux dribbles vers chaque coin de la ligne des lancers francs. Note le temps.", unite: "secondes", max: 1200, moins: true },
+  "50 lancers francs": { aide: "Compte tes paniers.", unite: "sur 50", max: 50 },
+  "Les 17 largeurs": { aide: "17 traversées, d'une ligne de côté à l'autre. Note le temps.", unite: "secondes", max: 300, moins: true } };
+const CLE = "tiny-usa-chiffres";
+const lireC = () => { try { const l = JSON.parse(localStorage.getItem(CLE)); return Array.isArray(l) ? l.filter(x => x && Object.hasOwn(TESTS, x.t) && Number.isFinite(x.v) && /^\d{4}-\d\d-\d\d$/.test(x.d)) : []; } catch (e) { return []; } };
+const ecrireC = l => { try { localStorage.setItem(CLE, JSON.stringify(l)); return true; } catch (e) { return false; } };
+let saison = "En saison", position = "Meneuse", test = "Le 45";
+const choix = (cle, o, v) => `<div class="choix">${Object.keys(o).map(k => `<button type="button" data-choix="${cle}" data-v="${k}" aria-pressed="${k === v}" class="${k === v ? "ici" : ""}">${k}</button>`).join("")}</div>`;
+
+const VUES = {
+  semaine: ["📅 Semaine", () => choix("saison", SEMAINES, saison) + carte(saison, SEMAINES[saison].map(([j, t]) => `<div class="jour"><b>${j}</b><span>${t}</span></div>`).join("")) +
+    carte("Pour ne pas se blesser", "<ul><li>Au plus 14 heures de basket organisé par semaine.</li><li>Au moins 1 jour de repos complet, et 8 à 10 heures de sommeil par nuit.</li><li>Au plus 9 ou 10 mois de basket organisé par année.</li><li>Plus de pratiques ou de matchs ? On enlève une séance.</li><li>Douleur : on arrête et on en parle à un adulte.</li></ul>") +
+    '<p class="doux">La semaine est une proposition de Brown, à ajuster avec le coach. Le but est de progresser : ce n\'est pas une garantie de jouer en NCAA.</p>' + sources("usab")],
+  seances: ["🏀 Séances", () => '<p>60 minutes, seule ou à deux : 10 min d\'échauffement, 45 min de travail, 5 min de retour au calme.' + (prat ? " Touche un exercice pour voir le dessin." : "") + "</p><br>" +
+    Object.entries(SEANCES).map(([n, l]) => carte(n, l.map(([x, m, t]) => JEUX[x] ? exo(x, t || m + " min") : libre(x, m + " min")).join(""))).join("") +
+    "<h2>Selon la position</h2>" + choix("position", POSITIONS, position) + carte(position, `<p>${POSITIONS[position][0]}</p><br>` + POSITIONS[position][1].map(x => exo(x)).join("")) +
+    '<p class="doux">Le choix des exercices et des minutes est une proposition de Brown.</p>' + sources("ncsa")],
+  mouvements: ["🌀 Mouvements", () => "<p>Un mouvement répond à la défense. Apprends-en deux ou trois à la fois, puis essaie-les en vrai 1 contre 1.</p>" +
+    Object.entries(MOUVEMENTS).map(([g, l]) => `<h2>${g}</h2>` + l.map(([n, q, c, p, id]) => carte(n, `<p><b>Quand :</b> ${q}</p><p><b>Comment :</b> ${c}</p><p><b>Pour s'exercer :</b> ${p}</p>` + (id && prat ? "<br>" + exo(id) : ""))).join("")).join("") + sources("psb", "bfc", "clip")],
+  jeux: ["🆚 Jeux", () => "<h2>À deux</h2>" +
+    carte("1 contre 1, deux dribbles au maximum", "<p>Départ à la ligne des lancers francs. La défenseuse donne le ballon, et on joue. 5 ballons chacune, ou le premier à 7 points. Plus difficile : un seul dribble.</p>") +
+    carte("Le 45", "<p>9 positions autour du panier. À chaque position : un tir à 3 points, puis une feinte et un tir à mi-distance. Le maximum est 45. Le site qui l'explique fixe 28 comme but à son équipe de high school.</p>") +
+    carte("Tir en 2 minutes (Archie Miller, coach en NCAA)", "<p>5 positions, d'un coin à l'autre, puis retour. Il faut 2 paniers de suite pour avancer. But : faire l'aller-retour en moins de 2 minutes.</p>") +
+    carte("3-2-1", "<p>9 positions. À chaque position : un tir à 3 points, une feinte et un tir, un lay-up. 3, 2 et 1 points. La plus haute marque gagne.</p>") +
+    "<h2>En petit groupe</h2>" + carte("Décider vite", ["ex-e-tire-passe", "ex-j-3c1", "ex-v-2c2", "ex-w4-contenir", "ex-demarquer", "ex-w4-penetre-rebond"].map(x => exo(x)).join("")) +
+    "<h2>En équipe</h2>" + carte("Comme en match", ["ex-j-continu", "ex-j-sans-dribble", "ex-j-roi", "ex-w4-wake-forest", "ex-j-fin-match"].map(x => exo(x)).join("")) + sources("bfc", "tirs", "miller")],
+  physique: ["💪 Physique", () => carte("Échauffement de prévention, 10 min", "<ul><li>Course avec genoux hauts, talons aux fesses, pas de côté.</li><li>Fentes en marchant.</li><li>Squats sur une jambe, genou bien aligné.</li><li>Planche et pont.</li><li>Petits sauts : atterris doucement et tiens 2 secondes.</li></ul><p>Dans une étude sur des jeunes au basket, ce type d'échauffement a réduit les blessures aux chevilles et aux genoux de 36 %.</p>") +
+    carte("Force, 30 min, 2 ou 3 fois par semaine", "<p>Jamais deux jours de suite, et avec un adulte qualifié.</p><ul><li>Squats, fentes, pompes, tirage, pont : 1 à 3 séries de 6 à 15.</li><li>Planche : 3 fois 30 secondes.</li><li>Sauts : 1 à 3 séries de 3 à 6, avec du repos.</li></ul><p>Commence avec le poids du corps. Le bon geste vient avant la charge.</p>") +
+    carte("Vitesse et souffle", ["ex-agilite", "ex-tt-navette"].map(x => exo(x)).join("")) +
+    carte("Le test des 17 largeurs", "<p>17 traversées du terrain, d'une ligne de côté à l'autre, en environ 60 secondes. Repos de 2 ou 3 minutes. Des équipes universitaires s'en servent avant la saison. C'est un test, à faire de temps en temps, jamais une punition.</p>") + sources("shred", "nsca", "s17")],
+  chiffres: ["📈 Mes chiffres", () => { const T = TESTS[test], l = lireC().filter(x => x.t === test).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0), v = l.map(x => x.v);
+    return `<p>Refais le même test toutes les 2 à 4 semaines. Le but : battre ton propre chiffre.</p><br>` + choix("test", TESTS, test) +
+    carte(test, `<p>${T.aide}</p><label for="val">Résultat (${T.unite})</label><input id="val" type="number" inputmode="numeric" min="0" max="${T.max}" step="1"><button type="button" class="oui" id="noter">Noter pour aujourd'hui</button><p id="msg" role="status"></p>`) +
+    (l.length ? carte("Mes résultats", `<p>🏆 Meilleur : <b>${T.moins ? Math.min(...v) : Math.max(...v)}</b> ${T.unite}</p><br>` + l.map(x => `<div class="essai"><span>${x.d}</span><b>${x.v}</b><button type="button" data-oter="${x.i}" aria-label="Effacer ce résultat">✕</button></div>`).join("")) : "") +
+    '<p class="doux">Ces chiffres restent sur cet appareil. Ils ne sont envoyés à personne.</p>'; }] };
+let ou = VUES[location.hash.slice(1)] ? location.hash.slice(1) : "semaine";
+function montrer(haut) {
+  $("onglets").innerHTML = Object.entries(VUES).map(([k, [n]]) => `<button type="button" data-vue="${k}" class="${k === ou ? "ici" : ""}" aria-pressed="${k === ou}">${n}</button>`).join("");
+  $("vue").innerHTML = VUES[ou][1](); if (haut) scrollTo(0, 0);
+}
+let retourA = null;
+const fermer = () => { $("dessin").classList.remove("on"); $("cadre").src = "about:blank"; if (retourA) retourA.focus(); };
+document.querySelector("main").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.vue) { ou = d.vue; history.replaceState(null, "", "#" + ou); montrer(true); }
+  else if (d.choix) { if (d.choix === "saison") saison = d.v; else if (d.choix === "position") position = d.v; else test = d.v; montrer(); }
+  else if (d.exo) { retourA = b; $("dTitre").textContent = JEUX[d.exo].titre; const c = $("cadre").cloneNode(); c.src = "jeux.html?seul&grand#" + d.exo; $("cadre").replaceWith(c); $("dessin").classList.add("on"); $("fermer").focus(); }
+  else if (d.oter) { ecrireC(lireC().filter(x => String(x.i) !== d.oter)); montrer(); }
+  else if (b.id === "noter") { const v = Number($("val").value); if ($("val").value === "" || !Number.isInteger(v) || v < 0 || v > TESTS[test].max || (TESTS[test].moins && !v)) { $("msg").textContent = "Écris un nombre entier, jusqu'à " + TESTS[test].max + "."; return; }
+    const j = new Date(), d2 = j.getFullYear() + "-" + String(j.getMonth() + 1).padStart(2, "0") + "-" + String(j.getDate()).padStart(2, "0"); const ok = ecrireC([...lireC(), { i: Date.now(), t: test, v, d: d2 }]); montrer(); $("msg").textContent = ok ? "Noté ✔" : "Cet appareil ne garde pas les chiffres."; }
+});
+$("fermer").onclick = fermer; addEventListener("keydown", e => { if (e.key === "Escape") fermer(); });
+montrer();
+</script>
+</body>
+</html>

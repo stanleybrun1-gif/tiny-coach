@@ -1,6 +1,6 @@
 /* Garde Brown de poche dans le téléphone pour qu'il marche sans Internet. */
-const VERSION = "20261223-162048";
-const FICHIERS = ["./", "index.html", "tiny.js", "lecons.js", "jeux-data.js", "menu.js", "noms.js", "plans.js", "manifest.json", "icone-180.png", "icone-512.png", "logo.svg", "membres.js", "visite.js", "visite/1-accueil.jpg", "visite/2-question.jpg", "visite/3-match.jpg", "visite/4-pratique.jpg", "visite/5-jeu.jpg", "jeux.html", "match.html", "tableau.html", "observateur.html", "equipe.html"];
+const VERSION = "20261223-163739";
+const FICHIERS = ["./", "index.html", "tiny.js", "lecons.js", "jeux-data.js", "menu.js", "noms.js", "plans.js", "manifest.json", "icone-180.png", "icone-512.png", "logo.svg", "membres.js", "visite.js", "visite/1-accueil.jpg", "visite/2-question.jpg", "visite/3-match.jpg", "visite/4-pratique.jpg", "visite/5-jeu.jpg", "jeux.html", "match.html", "tableau.html", "observateur.html", "equipe.html", "prep-usa.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open("tiny-" + VERSION).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== "tiny-" + VERSION).map(n => caches.delete(n)))));
