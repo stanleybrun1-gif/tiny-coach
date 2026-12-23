@@ -1,5 +1,5 @@
 /* Garde Brown de poche dans le téléphone pour qu'il marche sans Internet. */
-const VERSION = "20261223-180945";
+const VERSION = "20261223-182341";
 const FICHIERS = ["./", "index.html", "tiny.js", "lecons.js", "jeux-data.js", "menu.js", "noms.js", "plans.js", "manifest.json", "icone-180.png", "icone-512.png", "logo.svg", "membres.js", "saison-data.js", "saison.js", "analyses.js", "visite.js", "visite/1-accueil.jpg", "visite/2-question.jpg", "visite/3-match.jpg", "visite/4-pratique.jpg", "visite/5-jeu.jpg", "jeux.html", "match.html", "tableau.html", "observateur.html", "equipe.html", "prep-usa.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open("tiny-" + VERSION).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
