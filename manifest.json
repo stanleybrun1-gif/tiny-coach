@@ -1,6 +1,6 @@
 {
-  "name": "Brown Assistant Coach",
-  "short_name": "Brown",
+  "name": "B Assistant Coach",
+  "short_name": "B Assistant",
   "description": "L'assistant de coach de basket, même sans Internet.",
   "lang": "fr",
   "start_url": "./index.html",

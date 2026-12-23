@@ -59,7 +59,7 @@ const MEMBRES = (() => {
   function bienvenue(m, fini) {
     const garcons = m.genre === "garcons";
     const p = document.getElementById("porte");
-    p.innerHTML = `<div class="pt-boite bienvenue"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><p class="salut">Bienvenue sur la plateforme</p><h2>Brown Assistant Coach</h2>
+    p.innerHTML = `<div class="pt-boite bienvenue"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><p class="salut">Bienvenue sur la plateforme</p><h2>B Assistant Coach</h2>
       <p class="pt-qui">${m.nom}</p><div class="pt-titre">🏆 ${m.titre}</div>
       <p class="pt-mot">Content de t'avoir avec nous. Brown va t'aider à préparer tes pratiques et à prendre les bonnes décisions en match, avec ${garcons ? "tes joueurs" : "tes joueuses"}.</p>
       <button type="button" id="go">Découvrir comment Brown fonctionne →</button></div>`;
@@ -67,7 +67,7 @@ const MEMBRES = (() => {
   }
   function porte(fini) {
     const p = document.createElement("div"); p.id = "porte";
-    p.innerHTML = `<form class="pt-boite"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><h1 style="line-height:1.12;margin-bottom:8px">Brown<br><span>Assistant Coach</span></h1><p class="pt-sous">Le coach, c'est toi. Brown t'aide.</p><p class="pt-mission">Mieux préparer, mieux décider en match, et faire grandir tes athlètes.</p>
+    p.innerHTML = `<form class="pt-boite"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><h1 style="line-height:1.12;margin-bottom:8px">B <span>Assistant Coach</span></h1><p class="pt-sous">Le coach, c'est toi. Brown t'aide.</p><p class="pt-mission">Mieux préparer, mieux décider en match, et faire grandir tes athlètes.</p>
       <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ton code" maxlength="12" aria-label="Ton code de membre">
       <button type="submit">Entrer</button><div class="pt-err" id="err"></div><p class="pt-petit">Brown est réservé aux membres. Demande ton code à la personne qui t'a parlé de Brown.</p></form>`;
     document.body.appendChild(p);
@@ -134,7 +134,7 @@ const MEMBRES = (() => {
       <div class="notes">${notes.length ? "<b>Tes notes (" + notes.length + ")</b>" + notes.map(n => "<div>" + n.date + " · " + n.ecran + "\n" + n.texte.replace(/[<>&]/g, "") + "</div>").join("") : ""}</div></div>`;
     document.body.appendChild(d);
     d.addEventListener("click", async e => { const a = e.target.dataset && e.target.dataset.a; if (!a && e.target !== d) return; if (!a || a === "fermer") return d.remove();
-      if (a === "garder") { const t = d.querySelector("textarea").value.trim(); if (!t) return; const l = lireAvis(); l.push({ date: auj(), ecran: document.title.replace(/^Brown( Assistant Coach)?\s*[—-]?\s*/, "") || "Brown", texte: t }); try { localStorage.setItem(AVIS, JSON.stringify(l)); } catch (x) {} d.remove(); avis(); }
+      if (a === "garder") { const t = d.querySelector("textarea").value.trim(); if (!t) return; const l = lireAvis(); l.push({ date: auj(), ecran: document.title.replace(/^(Brown|B Assistant Coach)\s*[—-]?\s*/, "") || "Brown", texte: t }); try { localStorage.setItem(AVIS, JSON.stringify(l)); } catch (x) {} d.remove(); avis(); }
       if (a === "envoyer") { const l = lireAvis(); const m = lire() || {}; const txt = "Mon avis sur Brown (" + (m.nom || "") + ")\n\n" + (l.map(n => "• " + n.date + " — " + n.ecran + " : " + n.texte).join("\n") || "(pas encore de note)");
         try { if (navigator.share) await navigator.share({ title: "Mon avis sur Brown", text: txt }); else { await navigator.clipboard.writeText(txt); e.target.textContent = "✓ Copié"; } } catch (x) { try { await navigator.clipboard.writeText(txt); e.target.textContent = "✓ Copié"; } catch (y) {} } } });
   }
