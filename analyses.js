@@ -78,9 +78,7 @@ window.ANALYSES = (() => {
       ${[["attaque", "🏀 Ce qu'ils font en attaque"], ["defense", "🛡️ Ce qu'ils font en défense"]].map(([k, n]) => `<button type="button" class="an-oui an-jeu" aria-expanded="false" data-k="${k}">${n}</button><div class="an-bloc" data-k="${k}" hidden>${E[k].map(([quart, n, quoi, m]) => `<div class="an-carte"><b>${quart} : ${n} points ${k === "attaque" ? "marqués" : "accordés"}</b><span>${quoi}</span><span class="an-voir">${m.map(s => `<a href="${lien(A, s)}" target="_blank" rel="noopener">▶ ${h(s)}</a>`).join("")}</span></div>`).join("")}</div>`).join("")}
       <h3>🔑 À retenir</h3><ol>${puces(E.retenir)}</ol>
       <h3>Par joueur</h3><table>${tete("No")}${N.map(n => rangee(n, P.filter(x => x.n === n))).join("")}</table>
-      <h3>Par quart</h3><table>${tete("Quart")}${[1, 2, 3, 4].map(q => rangee(q === 1 ? "1er" : q + "e", P.filter(x => x.q === q))).join("")}</table>
-      <details><summary>Tous leurs points, avec la vidéo</summary>${P.map(p => `<a class="an-l" href="${lien(A, p.t)}" target="_blank" rel="noopener"><b>${h(p.t)}</b><span>No ${p.n}${p.doute ? "*" : ""}, ${p.z === "l" ? p.pts + (p.pts > 1 ? " lancers réussis" : " lancer réussi") : NOM[p.z] + (Array.isArray(p.pos) ? p.pos[0] < 0 ? " à gauche" : " à droite" : "")}${p.c ? " (course ou vol)" : ""}</span></a>`).join("")}</details>
-      <details><summary>À prendre avec prudence</summary><ul>${puces(A.prudence)}</ul></details>`;
+      <h3>Par quart</h3><table>${tete("Quart")}${[1, 2, 3, 4].map(q => rangee(q === 1 ? "1er" : q + "e", P.filter(x => x.q === q))).join("")}</table>`;
     const $ = s => d.querySelector(s), dessiner = n => {
       $(".an-svg").innerHTML = terrain(A, E, P, n);
       $(".an-terrain .an-nums").replaceChildren(...[null, ...N.filter(k => P.some(x => x.n === k && x.z !== "l"))].map(k => { const b = document.createElement("button"); b.type = "button"; b.textContent = k === null ? "Tous" : "No " + k; b.setAttribute("aria-pressed", k === n); b.onclick = () => dessiner(k); return b; }));
