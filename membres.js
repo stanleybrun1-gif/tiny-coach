@@ -2,7 +2,7 @@
 /* Brown en ligne : porte d'entrée des membres et accueil personnalisé (2026-12-23).
    Attention : c'est une porte avec un code, pas une vraie serrure (site statique). Les codes ne sont pas écrits ici, seulement leur empreinte. */
 const MEMBRES = (() => {
-  const CONFIG = {"sel": "8fda6a3ce9d4dd17", "membres": [{"h": "64ebf9c9c348efaf59a7fe7765cad6c452bd2e1b035c0fdb8d8da4eb89197dcb", "nom": "Coach GD", "titre": "Entraîneur-chef · AAA Juvénile · Monarque", "genre": "garcons", "categorie": "Juvénile", "genreFixe": true, "plan": "Compétition", "reseau": "civil", "division": "AAA", "essai": {"fin": "2027-01-06", "ouverts": ["ask", "match", "prat", "eq", "tab"]}}, {"h": "a608e3fe40161a85acc78e4404685a005cc7b3c7d72c4223b77bbd94146b1571", "nom": "Coach", "titre": "Créateur de Brown", "genre": "filles"}]};   // écrit par travail/faire_membres.py (panneau de contrôle)
+  const CONFIG = {"sel": "8fda6a3ce9d4dd17", "membres": [{"h": "64ebf9c9c348efaf59a7fe7765cad6c452bd2e1b035c0fdb8d8da4eb89197dcb", "nom": "Coach GD", "titre": "Entraîneur-chef · AAA Juvénile · Monarque", "genre": "garcons", "categorie": "Juvénile", "genreFixe": true, "plan": "Compétition", "reseau": "civil", "division": "AAA"}, {"h": "a608e3fe40161a85acc78e4404685a005cc7b3c7d72c4223b77bbd94146b1571", "nom": "Coach", "titre": "Créateur de Brown", "genre": "filles"}]};   // écrit par travail/faire_membres.py (panneau de contrôle)
   const SEL = CONFIG.sel, LISTE = CONFIG.membres;
   const CLE = "tiny-membre";
   /* Lien « ?code » (icône du Bureau) : toujours commencer par la page du code */
