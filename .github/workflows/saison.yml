@@ -1,0 +1,31 @@
+# Robot « Ma saison » : chaque soir, lit la page publique de la MBL et met saison-data.js à jour.
+name: Ma saison
+on:
+  schedule:
+    - cron: "37 3 * * *"   # 22 h 37 à Montréal l'hiver, 23 h 37 l'été
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: saison
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: America/Toronto
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Lire la MBL
+        run: python3 .github/robot/maj_saison.py saison-data.js
+      - name: Publier s'il y a du nouveau
+        run: |
+          if git diff --quiet -- saison-data.js; then echo "Rien à publier."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Ma saison : chiffres de la MBL" -- saison-data.js
+          git pull -q --rebase
+          git push -q
+          # Un envoi fait par le robot ne relance pas toujours la page : on le demande
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
