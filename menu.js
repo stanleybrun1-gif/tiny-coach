@@ -193,22 +193,31 @@ if (GENRE.actif()) {
   /* Sans choix sur l'appareil : la catégorie prévue pour ce membre dans « Mes membres » (« - » = le coach a enlevé son choix) */
   /* Verrou (2026-12-23) : équipe et catégorie choisies dans « Mes membres » : le membre ne peut pas les changer et voit seulement le plan de sa catégorie */
   const verrou = () => { const m = typeof MEMBRES === "object" && MEMBRES.lire(); return m && m.genreFixe && m.categorie && Object.hasOwn(CATS, m.categorie) ? m.categorie : ""; };
+  /* Le plan choisi pour ce membre dans « Mes membres » (sinon, celui de sa catégorie). niveau = classement des jeux d'équipe : Intermédiaire et Avancé = apprentissage */
+  const NIV = { "Débutant": { plan: 0, nomPlan: "Débutant, 60 min", niveau: "débutant" }, "Intermédiaire": { plan: 1, nomPlan: "Intermédiaire, 75 min", niveau: "apprentissage" }, "Avancé": { plan: 2, nomPlan: "Avancé, 90 min", niveau: "apprentissage" }, "Compétition": { plan: 3, nomPlan: "Compétition, 90 min", niveau: "compétition" } };
+  const monNiveau = () => { if (!verrou()) return ""; const p = MEMBRES.lire().plan; return p && Object.hasOwn(NIV, p) ? p : Object.keys(NIV)[CATS[verrou()].plan]; };
+  const infosCat = c => c && CATS[c] ? { ...CATS[c], ballon: CATS[c].plan > 1 && GENRE.lire() === "garcons" ? 7 : 6, ...(NIV[monNiveau()] || {}) } : undefined;
   const maCat = () => { if (verrou()) return verrou(); let c = null; try { c = localStorage.getItem(CLE_CAT); } catch (e) {} if (c === null && typeof MEMBRES === "object") c = (MEMBRES.lire() || {}).categorie; return c && Object.hasOwn(CATS, c) ? c : ""; };
-  const blocCat = () => { const c = maCat(), d = CATS[c];
-    return `<div class="categorie"><div class="genre">${verrou() ? `<span>🔒 Mon équipe : <b>${GENRE.lire() === "garcons" ? "Garçons" : "Filles"} · ${c}</b></span>` : "Ma catégorie : " + Object.keys(CATS).map(n => `<button type="button" onclick="CATEGORIE.choisir('${n}')" aria-pressed="${n === c}" class="${n === c ? "ici" : ""}">${n}</button>`).join("")}</div>` +
-      (d ? `<div class="cat-carte"><b class="m-titre">${c} : quoi apprendre</b><div class="cat-infos"><span>🎂 ${d.age}</span><span>🏀 Ballon ${d.plan > 1 && GENRE.lire() === "garcons" ? 7 : 6}</span></div><p>${d.texte}</p><p class="cat-conseil">💡 ${d.conseil}</p><div class="cat-liens">${ferme("prat") ? "" : `<button type="button" onclick="CATEGORIE.aller('prat')">📋 Plan de pratique<small>${d.nomPlan}</small></button>`}${ferme("eq") ? "" : `<button type="button" onclick="CATEGORIE.aller('eq')">📘 Jeux conseillés<small>Niveau ${d.niveau}</small></button>`}</div><p class="cat-source">Sources : RSEQ Montréal, saison 2026-2027 (âge, ballon) ; Canada Basketball (conseil).</p></div>` : "") + "</div>"; };
+  const blocCat = () => { const c = maCat(), d = infosCat(c);
+    return `<div class="categorie"><div class="genre">${verrou() ? `<span>🔒 Mon équipe : <b>${GENRE.lire() === "garcons" ? "Garçons" : "Filles"} · ${c}</b> · Plan <b>${monNiveau()}</b></span>` : "Ma catégorie : " + Object.keys(CATS).map(n => `<button type="button" onclick="CATEGORIE.choisir('${n}')" aria-pressed="${n === c}" class="${n === c ? "ici" : ""}">${n}</button>`).join("")}</div>` +
+      (d ? `<div class="cat-carte"><b class="m-titre">${c} : quoi apprendre</b><div class="cat-infos"><span>🎂 ${d.age}</span><span>🏀 Ballon ${d.ballon}</span></div><p>${d.texte}</p><p class="cat-conseil">💡 ${d.conseil}</p><div class="cat-liens">${ferme("prat") || verrou() ? "" : `<button type="button" onclick="CATEGORIE.aller('prat')">📋 Plan de pratique<small>${d.nomPlan}</small></button>`}${ferme("eq") ? "" : `<button type="button" onclick="CATEGORIE.aller('eq')">📘 Jeux conseillés<small>Niveau ${d.niveau}</small></button>`}</div><p class="cat-source">Sources : RSEQ Montréal, saison 2026-2027 (âge, ballon) ; Canada Basketball (conseil).</p></div>` : "") + "</div>"; };
   window.CATEGORIE = {
-    verrou,
-    planPermis: i => !verrou() || CATS[verrou()].plan === i,
-    /* La question du cahier qui donne le plan de la catégorie verrouillée */
-    questionPlan: () => verrou() ? "Un plan de pratique " + ["débutant", "intermédiaire", "avancé", "compétition"][CATS[verrou()].plan] + " ?" : "",
+    verrou, monNiveau,
+    planPermis: i => !verrou() || NIV[monNiveau()].plan === i,
+    niveauJeux: () => verrou() ? NIV[monNiveau()].niveau : "",
+    /* Exercices : seulement ceux de son plan, sauf si « Tous » est choisi dans « Mes membres » (les jeux ne sont pas touchés ici) */
+    exoPermis: id => !verrou() || !!MEMBRES.lire().exos || !(JEUX[id] || {}).fiche || PLANS[NIV[monNiveau()].plan].jeux.includes(id),
+    /* La question du cahier qui donne le plan du membre */
+    questionPlan: () => verrou() ? "Un plan de pratique " + ["débutant", "intermédiaire", "avancé", "compétition"][NIV[monNiveau()].plan] + " ?" : "",
     choisir(n) { if (verrou()) return; try { localStorage.setItem(CLE_CAT, maCat() === n ? "-" : n); } catch (e) {} const s = document.querySelector(".categorie"); if (s) s.outerHTML = blocCat(); },
-    aller(k) { const d = CATS[maCat()]; if (!d) return; try { sessionStorage.setItem("tiny-ouvre-" + k, k === "prat" ? d.plan : d.niveau); } catch (e) {} location.href = L[k]; }
+    aller(k) { const d = infosCat(maCat()); if (!d) return; try { sessionStorage.setItem("tiny-ouvre-" + k, k === "prat" ? d.plan : d.niveau); } catch (e) {} location.href = L[k]; }
   };
   /* L'écran d'arrivée lit la demande une seule fois */
   window.demande = k => { try { const v = sessionStorage.getItem("tiny-ouvre-" + k); sessionStorage.removeItem("tiny-ouvre-" + k); return v; } catch (e) { return null; } };
   /* Les 5 gros boutons de l'accueil */
-  window.cartesAccueil = () => '<div class="cartes">' + [
+  /* Membre avec un plan choisi pour lui : son plan en premier, un seul bouton */
+  const cartePlan = () => verrou() && !ferme("prat") ? `<div class="cat-liens mon-plan"><button type="button" onclick="CATEGORIE.aller('prat')">📋 Mon plan de pratique<small>${NIV[monNiveau()].nomPlan}</small></button></div>` : "";
+  window.cartesAccueil = () => cartePlan() + '<div class="cartes">' + [
     ["match", "🏀", "J'ai un problème en match", "Choisis ce qui arrive, Brown te montre des jeux."],
     ["prat", "🏋️", "Je prépare ma pratique", "Les plans et les exercices dessinés."],
     ["eq", "📘", "Je choisis nos jeux", "Les jeux à apprendre à mon équipe."],
@@ -242,6 +251,7 @@ if (GENRE.actif()) {
     .categorie { max-width:720px; margin:0 auto 24px; } .categorie .genre { flex-wrap:wrap; margin:0 0 14px; } .cat-carte { padding:20px; border-radius:18px; text-align:center; background:var(--carte, #0f474f); border:1px solid var(--bord, #2b6a73); }
     .cat-carte .m-titre { font-size:19px; color:#f2dc8b; } .accueil .cat-carte p { margin:8px auto 0; max-width:580px; font-size:16px; line-height:1.5; color:#f1ebd3; }
     .cat-infos { display:flex; justify-content:center; gap:10px; margin-top:10px; } .cat-infos span { padding:5px 12px; border-radius:20px; background:rgba(63,224,208,.14); font-size:14px; font-weight:700; } .accueil .cat-carte .cat-conseil { color:#f2dc8b; font-weight:600; } .accueil .cat-carte .cat-source { font-size:12px; color:#b3cdce; margin-top:14px; }
+    .mon-plan.cat-liens { max-width:720px; margin:0 auto 14px; } .mon-plan.cat-liens button { max-width:none; padding:18px; font-size:19px; }
     .cat-liens { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:16px; } .cat-liens button { flex:1 1 200px; max-width:270px; padding:12px 16px; border:0; border-radius:14px; background:#f2dc8b; color:#07343b; font:700 16px -apple-system, system-ui, sans-serif; cursor:pointer; } .cat-liens small { display:block; margin-top:2px; font-size:13px; font-weight:500; color:#07343b; }
     .mission { max-width:720px; margin:0 auto 24px; padding:20px; border-radius:18px; text-align:center; } .accueil .mission p { margin:8px auto 0; max-width:560px; font-size:16px; line-height:1.5; color:#f1ebd3; }
     .mission .m-titre { font-size:19px; color:#f2dc8b; } .accueil .mission .m-fin { font-weight:700; color:#f2dc8b; }

@@ -112,7 +112,8 @@ const MODES = {
 };
 const $ = id => document.getElementById(id);
 const pratique = () => location.hash.startsWith("#pratique");
-const ids = p => p.ids ? p.ids : p.plan ? p.plan.jeux.filter(id => JEUX[id]) : Object.keys(JEUX).filter(id => p.contre.includes(JEUX[id].contre)).concat((p.aussi || []).filter(id => JEUX[id]));
+const exo = id => !window.CATEGORIE || CATEGORIE.exoPermis(id);
+const ids = p => p.ids ? p.ids : p.plan ? p.plan.jeux.filter(id => JEUX[id]) : Object.keys(JEUX).filter(id => p.contre.includes(JEUX[id].contre)).concat((p.aussi || []).filter(id => JEUX[id])).filter(exo);
 /* Membre avec une catégorie verrouillée : seulement le plan de sa catégorie */
 const permis = p => !p.plan || !window.CATEGORIE || CATEGORIE.planPermis(PLANS.indexOf(p.plan));
 const zone = document.getElementById("problemes");
@@ -130,7 +131,7 @@ function afficher(g) {
 function mode() {
   const m = MODES[pratique() ? "pratique" : "match"];
   $("grosTitre").innerHTML = m.titre; $("cherche").value = ""; $("groupes").innerHTML = "";
-  m.onglets.forEach(([g, nom]) => { const b = document.createElement("button"); b.dataset.g = g; b.textContent = g === "L" && window.CATEGORIE && CATEGORIE.verrou() ? "📋 Mon plan" : nom; b.onclick = () => { $("cherche").value = ""; afficher(g); }; $("groupes").appendChild(b); });
+  m.onglets.filter(([g]) => PROBLEMES.some(p => p.g === g && permis(p) && ids(p).length)).forEach(([g, nom]) => { const b = document.createElement("button"); b.dataset.g = g; b.textContent = g === "L" && window.CATEGORIE && CATEGORIE.verrou() ? "📋 Mon plan" : nom; b.onclick = () => { $("cherche").value = ""; afficher(g); }; $("groupes").appendChild(b); });
   fermer(); afficher(m.onglets[0][0]); restaurer();
 }
 /* Un dessin ouvert = une étape dans l'historique : le retour du navigateur ramène à la liste. */
@@ -147,7 +148,7 @@ $("cherche").oninput = () => {
   const mots = net($("cherche").value).split(/\s+/).filter(Boolean);
   if (!mots.length) return afficher(MODES[pratique() ? "pratique" : "match"].onglets[0][0]);
   document.querySelectorAll("#groupes button").forEach(b => b.classList.remove("actif"));
-  const t = Object.keys(JEUX).filter(id => /^exercice/.test(JEUX[id].contre) === pratique()).filter(id => { const x = net(JEUX[id].titre + " " + JEUX[id].contre + " " + JEUX[id].resume); return mots.every(m => x.includes(m)); });
+  const t = Object.keys(JEUX).filter(id => /^exercice/.test(JEUX[id].contre) === pratique() && exo(id)).filter(id => { const x = net(JEUX[id].titre + " " + JEUX[id].contre + " " + JEUX[id].resume); return mots.every(m => x.includes(m)); });
   zone.innerHTML = t.length ? "" : '<div class="rien">Rien trouvé. Essaie un mot plus court, ou demande à Brown.</div>';
   t.forEach(id => { const b = document.createElement("button"); b.className = "tuile"; b.innerHTML = `<b>${JEUX[id].titre}</b><small>${JEUX[id].resume}</small>`;
     b.onclick = () => entrer({ ids:t, id }); zone.appendChild(b); });

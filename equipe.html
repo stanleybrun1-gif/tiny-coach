@@ -121,14 +121,16 @@ let cahier = {}; try { cahier = JSON.parse(localStorage.getItem(CLE)) || {}; } c
 for (const id in cahier) if (!JEUX[id]) delete cahier[id];   // un dessin supprimé ne doit rien casser
 for (const id in cahier) if (!JEUX_EQUIPE[id] || !ETATS[cahier[id]]) delete cahier[id];
 function garder() { try { localStorage.setItem(CLE, JSON.stringify(cahier)); return true; } catch (e) { return false; } }
-let niveau = "", equipe = "", exemple = false, derniereListe = "";
+/* Membre avec un plan choisi pour lui : seulement les jeux de son niveau */
+const niveauFixe = window.CATEGORIE ? CATEGORIE.niveauJeux() : "";
+let niveau = niveauFixe, equipe = "", exemple = false, derniereListe = "";
 const net = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 function puces(boite, liste, lire, ecrire) {
   liste.forEach(([v, nom]) => { const b = document.createElement("button"); b.textContent = nom; b.dataset.v = v;
     b.onclick = () => { ecrire(lire() === v ? "" : v); dessinerListe(); }; boite.appendChild(b); });
 }
-puces($("fNiveau"), NIVEAUX.map(n => [n, n[0].toUpperCase() + n.slice(1)]), () => niveau, v => niveau = v);
+if (niveauFixe) $("fNiveau").hidden = true; else puces($("fNiveau"), NIVEAUX.map(n => [n, n[0].toUpperCase() + n.slice(1)]), () => niveau, v => niveau = v);
 puces($("fEquipe"), EQUIPES, () => equipe, v => equipe = v);
 
 function carte(id, etat) {
@@ -298,7 +300,7 @@ function dessinerPratique(n) {
     z.appendChild(a);
     [["", "Tout"], ["ex", "🏋️ Exercices"], ["jeu", "🏀 Jeux"], ["def", "🛡️ Défense et autres"], ["jamais", "🆕 Jamais fait"]].forEach(([v, t]) => { const b = document.createElement("button"); b.textContent = t; b.classList.toggle("actif", sorteP === v); b.onclick = () => { sorteP = sorteP === v ? "" : v; dessinerPratique(n); }; $("pSortes").appendChild(b); });
     const rendreChoix = () => { const mots = net(rechercheP).split(/\s+/).filter(Boolean), dans = new Set(p.items.map(x => x.id)), s = STATS();
-      const bons = Object.keys(JEUX).filter(id => !dans.has(id) && (sorteP === "jamais" ? !s[id] : !sorteP || sorte(id) === sorteP) && mots.every(w => net(JEUX[id].titre + " " + JEUX[id].resume + " " + JEUX[id].contre).includes(w)));
+      const bons = Object.keys(JEUX).filter(id => !dans.has(id) && (!window.CATEGORIE || CATEGORIE.exoPermis(id)) && (!niveauFixe || !JEUX_EQUIPE[id] || JEUX_EQUIPE[id].niveau === niveauFixe) && (sorteP === "jamais" ? !s[id] : !sorteP || sorte(id) === sorteP) && mots.every(w => net(JEUX[id].titre + " " + JEUX[id].resume + " " + JEUX[id].contre).includes(w)));
       const c = $("pChoix"); c.innerHTML = ""; if (!bons.length) { c.innerHTML = '<div class="vide" style="padding:14px">Rien trouvé. Essaie un mot plus court.</div>'; return; }
       bons.slice(0, 60).forEach(id => { const r = document.createElement("div"); const nm = document.createElement("button"); nm.className = "nom";
         nm.innerHTML = `<b>${JEUX[id].titre}</b><small>${JEUX[id].contre} · ${minDefaut(id)} min · ${dejaFait(id)}</small>`; nm.onclick = () => { location.hash = id; };
@@ -384,10 +386,10 @@ $("oPratiques").onclick = () => { location.hash = "pratiques"; };
 $("cherche").oninput = dessinerListe;
 $("retour").onclick = () => { if (deListe) history.back(); else location.hash = derniereListe; };
 $("dessiner").onclick = () => { location.href = "tableau.html" + location.hash; };
-window.debutEcran = () => { niveau = equipe = ""; exemple = false; $("cherche").value = ""; if (location.hash) location.hash = ""; else dessinerListe(); };
+window.debutEcran = () => { niveau = niveauFixe; equipe = ""; exemple = false; $("cherche").value = ""; if (location.hash) location.hash = ""; else dessinerListe(); };
 addEventListener("hashchange", aller); aller();
 /* Venu de l'accueil avec « Ma catégorie » : filtrer au bon niveau */
-addEventListener("DOMContentLoaded", () => { const n = window.demande ? demande("eq") : null; if (NIVEAUX.includes(n)) { niveau = n; dessinerListe(); } });
+addEventListener("DOMContentLoaded", () => { const n = window.demande ? demande("eq") : null; if (!niveauFixe && NIVEAUX.includes(n)) { niveau = n; dessinerListe(); } });
 </script>
 </body>
 </html>

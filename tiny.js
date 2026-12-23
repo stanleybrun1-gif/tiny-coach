@@ -268,7 +268,7 @@ function repondre(question) {
     meilleur = { reponse: null };
   }
   let intro = "";
-  if (mien && estPlan(meilleur)) { if (!permise(meilleur)) intro = `Voici le plan de ta catégorie (${CATEGORIE.verrou()}) :\n`; meilleur = mien; texte = mien.reponse; }
+  if (mien && estPlan(meilleur)) { if (!permise(meilleur)) intro = `Voici ton plan (${CATEGORIE.monNiveau()}) :\n`; meilleur = mien; texte = mien.reponse; }
   const garde = texte === meilleur.reponse ? [meilleur] : trouves;
   const sources = [...new Set(garde.map(d => `Leçon : « ${d.titre} »`))];
   const jeux = [...new Set(garde.flatMap(d => d.jeux || []))]
