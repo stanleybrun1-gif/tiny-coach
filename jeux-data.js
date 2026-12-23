@@ -15956,4 +15956,263 @@ JEUX["ex-w4-penetre-rebond"] = {
   ]
 };
 
+/* Mouvements de la Préparation USA (2026-12-23), vérifiés sur le web avant de dessiner */
+JEUX["ex-m-euro"] = {
+  "titre": "L'euro step autour du cône",
+  "contre": "exercice — lay-ups",
+  "resume": "Un pas d'un côté pour faire bouger la défenseuse, puis un pas de l'autre côté pour la dépasser et finir au panier. On apprend les pieds d'abord, le panier ensuite.",
+  "court": "Un grand pas à droite, un grand pas à gauche, je finis.",
+  "fiche": {
+    "joueurs": "1 et plus",
+    "minutes": 8,
+    "erreur": "Prendre le ballon trop tôt : on ajoute un pas et c'est un marcher. Prends-le à environ un grand pas du cône. Dans les règles américaines des high schools et des universités, les arbitres sont plus sévères sur ce pas.",
+    "facile": "En marchant, sans dribble : droite, gauche, on finit.",
+    "dur": "Le coach remplace le cône, bras levés, sans bouger. Ensuite, une vraie défense."
+  },
+  "sources": [
+    {
+      "nom": "Basketball For Coaches, How to Perform the Euro Step",
+      "region": "USA",
+      "url": "https://www.basketballforcoaches.com/euro-step/"
+    }
+  ],
+  "cones": [
+    [
+      322,
+      150
+    ]
+  ],
+  "etapes": [
+    {
+      "texte": "<b>1</b> part de l'aile droite avec le ballon. Le cône près du panier joue la défenseuse en aide.",
+      "att": {
+        "1": [
+          410,
+          290
+        ]
+      },
+      "ballon": "1"
+    },
+    {
+      "texte": "<b>1</b> attaque le cône en dribble. À environ un grand pas du cône, elle prend le ballon à deux mains.",
+      "att": {
+        "1": [
+          345,
+          195
+        ]
+      }
+    },
+    {
+      "texte": "Premier pas : <b>pied droit</b>, vers la ligne de fond. Épaule, tête et regard vont aussi de ce côté, pour faire croire au départ.",
+      "att": {
+        "1": [
+          362,
+          150
+        ]
+      }
+    },
+    {
+      "texte": "Deuxième pas : <b>pied gauche</b>, de l'autre côté du cône, vers le milieu. Le ballon passe vite et reste près du corps.",
+      "att": {
+        "1": [
+          288,
+          108
+        ]
+      }
+    },
+    {
+      "texte": "Elle saute du pied gauche et finit au panier. Si la défenseuse n'a pas bougé au premier pas, elle finit de ce côté-là.",
+      "att": {
+        "1": [
+          272,
+          86
+        ]
+      },
+      "tir": true
+    },
+    {
+      "texte": "Elle prend son rebond et ressort par le côté pour recommencer. Après 5 essais, on déplace le cône et on inverse tout du côté gauche.",
+      "att": {
+        "1": [425, 95]
+      },
+      "ballon": "1"
+    }
+  ]
+};
+
+JEUX["ex-m-floater"] = {
+  "titre": "Le floater au-dessus du cône",
+  "contre": "exercice — lay-ups",
+  "resume": "Un tir haut et doux, lancé avant d'arriver sur la grande défenseuse. On saute vers le haut, pas vers l'avant.",
+  "court": "Un pas long, un pas court, je monte et je lance haut.",
+  "fiche": {
+    "joueurs": "1 et plus",
+    "minutes": 8,
+    "erreur": "Sauter vers l'avant : on se rapproche de la défenseuse et on risque une faute offensive. Retombe à la même place.",
+    "facile": "Sans dribble, deux pas, et un saut sur deux pieds : c'est plus facile pour l'équilibre.",
+    "dur": "Une défenseuse remplace le cône, bras levés. Ou 2 minutes sans arrêt, en changeant d'angle."
+  },
+  "sources": [
+    {
+      "nom": "Coaches Insider, Floaters Shooting Drills",
+      "region": "USA",
+      "url": "https://coachesinsider.com/womens-basketball/floaters-shooting-drills-article-2/"
+    },
+    {
+      "nom": "Basketball For Coaches, Floater",
+      "region": "USA",
+      "url": "https://www.basketballforcoaches.com/floater-basketball/"
+    }
+  ],
+  "cones": [
+    [
+      250,
+      290
+    ],
+    [
+      250,
+      108
+    ]
+  ],
+  "etapes": [
+    {
+      "texte": "<b>1</b> part sous le panier avec le ballon. Un cône en haut, un autre dans la raquette.",
+      "att": {
+        "1": [
+          300,
+          60
+        ]
+      },
+      "ballon": "1"
+    },
+    {
+      "texte": "Elle dribble vers le haut, à côté du cône.",
+      "att": {
+        "1": [300, 322]
+      }
+    },
+    {
+      "texte": "Elle contourne le cône du haut et relève la tête pour voir l'espace.",
+      "att": {
+        "1": [200, 322]
+      }
+    },
+    {
+      "texte": "Elle attaque la raquette. Avant le deuxième cône : un pas long du pied droit, un pas court du pied gauche.",
+      "att": {
+        "1": [
+          250,
+          146
+        ]
+      }
+    },
+    {
+      "texte": "Elle saute vers le haut et lance le ballon haut et doux de la main droite, environ à la hauteur du haut de la planche. Elle retombe à la même place.",
+      "tir": true
+    },
+    {
+      "texte": "5 essais, puis 5 de la main gauche, avec les pieds inversés : gauche long, droit court.",
+      "att": {
+        "1": [325, 110]
+      },
+      "ballon": "1"
+    }
+  ]
+};
+
+JEUX["ex-m-stepback"] = {
+  "titre": "Le step-back au cône",
+  "contre": "exercice — tir",
+  "resume": "On attaque fort pour faire reculer la défenseuse, on freine, puis on recule d'un pas pour tirer avec de l'espace.",
+  "court": "J'attaque, je freine, je recule, je tire en équilibre.",
+  "fiche": {
+    "joueurs": "1 et plus",
+    "minutes": 8,
+    "erreur": "Tirer en tombant vers l'arrière. Pose les deux pieds, trouve l'équilibre, puis saute droit. Autre erreur : pousser la défenseuse avec le bras, c'est une faute.",
+    "facile": "Sans ballon : on freine, on pousse, on pose les deux pieds. Puis avec un seul dribble.",
+    "dur": "Une défenseuse remplace le cône. Si elle ne recule pas, on continue au panier."
+  },
+  "sources": [
+    {
+      "nom": "Level Up Basketball, Step Backs Drill",
+      "region": "USA",
+      "url": "https://www.levelupbasket.com/basketball-drills/shooting-drills/step-backs"
+    },
+    {
+      "nom": "CoachUp Nation, The Step Back",
+      "region": "USA",
+      "url": "https://www.coachup.com/nation/articles/the-step-back"
+    }
+  ],
+  "cones": [
+    [
+      250,
+      190
+    ]
+  ],
+  "etapes": [
+    {
+      "texte": "<b>1</b> part en haut avec le ballon. Le cône joue la défenseuse.",
+      "att": {
+        "1": [
+          250,
+          345
+        ]
+      },
+      "ballon": "1"
+    },
+    {
+      "texte": "Un ou deux dribbles forts vers le cône, hanches basses, comme pour aller au panier.",
+      "att": {
+        "1": [
+          250,
+          225
+        ]
+      }
+    },
+    {
+      "texte": "Elle plante le <b>pied avant</b> pour freiner et pousse dessus pour reculer. Le ballon reste près du corps.",
+      "att": {
+        "1": [
+          272,
+          272
+        ]
+      }
+    },
+    {
+      "texte": "Les deux pieds au sol, largeur des épaules. Elle saute droit et tire.",
+      "tir": true
+    },
+    {
+      "texte": "Elle prend son rebond et dribble jusqu'à un autre endroit, à la ligne à 3 points.",
+      "att": {
+        "1": [
+          415,
+          265
+        ]
+      },
+      "ballon": "1"
+    },
+    {
+      "texte": "Elle attaque dans l'autre sens et recommence.",
+      "att": {
+        "1": [
+          320,
+          205
+        ]
+      }
+    },
+    {
+      "texte": "Elle freine, recule, retrouve l'équilibre et tire.",
+      "att": {
+        "1": [
+          355,
+          238
+        ]
+      },
+      "tir": true
+    }
+  ]
+};
+
 }

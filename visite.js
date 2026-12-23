@@ -6,11 +6,11 @@ const VISITE = (() => {
   const nom = () => (typeof MEMBRES === "object" && (MEMBRES.lire() || {}).nom) || "Coach";
   const ecrans = () => [
     { img: null, mission: true, tag: "NOTRE MISSION", titre: "Pourquoi Brown ?",
-      texte: `Aider chaque entraîneur et chaque entraîneuse de basket, d'équipes de filles comme de garçons, à mieux préparer ses pratiques et à prendre les bonnes décisions en match.<br><br>Brown donne des <b>réponses claires</b>, et des jeux et exercices <b>dessinés</b>, faciles à montrer aux athlètes. Chaque dessin a sa source (FIBA et d'autres).<br><br>Simple, en français, dans ta poche, même sans Internet au gymnase.<br><br><b>Le coach, c'est toi. Brown t'aide.</b>` },
+      texte: `<b>Aider chaque coach à faire grandir ses athlètes.</b><br><br>📋 <b>Mieux préparer :</b> un plan clair pour chaque catégorie, d'Atome à Juvénile.<br>🏀 <b>Mieux décider :</b> des réponses simples et des jeux dessinés, même pendant le match.<br>🌱 <b>Mieux progresser :</b> des exercices pour les filles et les garçons, du premier dribble aux rêves d'université.<br><br>Les exercices dessinés montrent leurs sources. Tout est en français, dans ta poche, même sans Internet au gymnase.<br><br><b>Le coach, c'est toi. Brown t'aide.</b>` },
     { img: "visite/1-accueil.jpg", tag: "SYSTÈME EN LIGNE", titre: `Bienvenue, ${nom()}`,
       texte: `Brown est ton assistant de coach. Tout part de cet écran : de gros boutons, et une barre pour écrire ta question.` },
     { img: "visite/2-question.jpg", tag: "MODULE 01 · QUESTIONS", titre: "Demande, Brown répond",
-      texte: `Écris comme au gymnase : « Comment battre une zone 2-3 ? » Brown répond avec son cahier de leçons et te propose des jeux à voir en 2D.` },
+      texte: `Écris comme au gymnase : « Comment battre une zone 2-3 ? » Brown répond simplement et te propose des jeux à voir en 2D.` },
     { img: "visite/3-match.jpg", tag: "MODULE 02 · EN MATCH", titre: "Un problème ? Un jeu.",
       texte: `Pendant le match, touche ce qui arrive : « Ils nous pressent », « Ils jouent en zone 2-3 »… Brown te montre tout de suite des jeux qui peuvent t'aider.` },
     { img: "visite/5-jeu.jpg", tag: "MODULE 03 · JEUX DESSINÉS", titre: "Le jeu, étape par étape",

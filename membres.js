@@ -67,7 +67,7 @@ const MEMBRES = (() => {
   }
   function porte(fini) {
     const p = document.createElement("div"); p.id = "porte";
-    p.innerHTML = `<form class="pt-boite"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><h1 style="line-height:1.12;margin-bottom:8px">Brown<br><span>Assistant Coach</span></h1><p class="pt-sous">Le coach, c'est toi. Brown t'aide.</p><p class="pt-mission">Mieux préparer tes pratiques et prendre les bonnes décisions en match, avec des réponses claires et des jeux dessinés.</p>
+    p.innerHTML = `<form class="pt-boite"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><h1 style="line-height:1.12;margin-bottom:8px">Brown<br><span>Assistant Coach</span></h1><p class="pt-sous">Le coach, c'est toi. Brown t'aide.</p><p class="pt-mission">Mieux préparer, mieux décider en match, et faire grandir tes athlètes.</p>
       <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ton code" maxlength="12" aria-label="Ton code de membre">
       <button type="submit">Entrer</button><div class="pt-err" id="err"></div><p class="pt-petit">Brown est réservé aux membres. Demande ton code à la personne qui t'a parlé de Brown.</p></form>`;
     document.body.appendChild(p);

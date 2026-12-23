@@ -69,7 +69,7 @@
       <textarea id="question" rows="1" placeholder="Pose ta question à Brown…" enterkeyhint="send"></textarea>
       <button id="envoyer" aria-label="Envoyer">↑</button>
     </div>
-    <div class="petit"><span>Marche sans Internet. Brown n'invente rien : il répond avec son cahier.</span><button id="nouveau">Nouvelle discussion</button></div>
+    <div class="petit"><span>Marche sans Internet. Le coach, c'est toi. Brown t'aide.</span><button id="nouveau">Nouvelle discussion</button></div>
   </div>
 </main>
 
@@ -89,7 +89,7 @@ const IDEES = [
 ];
 let historique = JSON.parse(localStorage.getItem("tiny-poche") || "[]");
 const garder = () => localStorage.setItem("tiny-poche", JSON.stringify(historique.slice(-40)));
-$("statut").textContent = "prêt · " + LECONS.length + " leçons";
+$("statut").textContent = "prêt"   /* rien sur les leçons pour les membres (2026-12-23) */;
 
 function accueil() {
   $("chat").innerHTML = `<div class="accueil"><div class="gros"><img src="logo.svg" alt="" style="width:84px;height:84px;border-radius:24%"></div><h1>Salut ${(MEMBRES.lire() || {}).nom || "coach"} !</h1>
@@ -115,12 +115,6 @@ function remplir(b, m) {
       z.appendChild(a);
     });
     b.appendChild(z);
-  }
-  if (m.sources && m.sources.length) {
-    const d = document.createElement("details"); d.className = "source";
-    d.innerHTML = "<summary>📒 Leçon utilisée (" + m.sources.length + ")</summary><ul></ul>";
-    m.sources.forEach(s => { const li = document.createElement("li"); li.textContent = s; d.querySelector("ul").appendChild(li); });
-    b.appendChild(d);
   }
 }
 function montrer(m) { const b = ligne(m.qui); if (m.qui === "moi") b.textContent = m.texte; else remplir(b, m); }

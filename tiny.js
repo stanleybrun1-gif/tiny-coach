@@ -217,7 +217,7 @@ function repondre(question) {
   let trouves = chercher(question);
   if (!trouves.length) trouves = [leconIdentique(question)].filter(Boolean);
   if (!trouves.length)
-    return { texte: "Je ne trouve pas ça dans mon cahier, alors je préfère ne pas inventer. Essaie avec d'autres mots.", sources: [], jeux: [] };
+    return { texte: "Je n'ai pas la réponse, alors je préfère ne pas inventer. Essaie avec d'autres mots.", sources: [], jeux: [] };
   let texte = null, meilleur = trouves[0];
 
   /* Mode niveau : « exercice de dribble niveau compétition » */
@@ -263,7 +263,7 @@ function repondre(question) {
   if (texte === null) {
     trouves = trouves.filter(permise).slice(0, 3);
     if (!trouves.length) trouves = [mien];
-    texte = "Je n'ai pas de leçon exacte pour ça. Voici ce qui s'en rapproche :\n" +
+    texte = "Je n'ai pas la réponse exacte. Voici ce qui s'en rapproche :\n" +
       trouves.map(d => `• ${d.titre.replace(/[ ?]+$/, "")} — ${d.reponse}`).join("\n");
     meilleur = { reponse: null };
   }
