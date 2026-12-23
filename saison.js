@@ -1,8 +1,10 @@
 /* « Ma saison » (2026-12-23) : résultats publics de la MBL, sur l'accueil du membre dont c'est l'équipe seulement.
    Données : saison-data.js, refaites par maj_saison.py. Aucun nom de joueur. */
 (() => {
-  const m = typeof MEMBRES === "object" && MEMBRES.lire();
-  if (!m || typeof SAISON !== "object" || typeof cartesAccueil !== "function" || !/monarque/i.test(m.titre || "") || m.categorie !== "Juvénile") return;
+  if (typeof SAISON !== "object") return;
+  const sien = m => !!m && /monarque/i.test(m.titre || "") && m.categorie === "Juvénile";
+  const panneau = typeof cartesAccueil !== "function";   // panneau « Mes membres » du Mac
+  if (!panneau && !(typeof MEMBRES === "object" && sien(MEMBRES.lire()))) return;
   const S = SAISON, J = S.matchs.filter(x => "nous" in x), n = J.length;
   const MOIS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."];
   const quand = d => { const [, a, b] = d.split("-").map(Number); return (b === 1 ? "1er" : b) + " " + MOIS[a - 1]; };
@@ -31,6 +33,7 @@
     .s-liste { list-style:none; } .s-liste li { display:grid; grid-template-columns:120px 1fr auto; gap:8px; padding:8px 0; border-top:1px solid rgba(63,224,208,.14); align-items:baseline; } .s-liste span { color:#b3cdce; font-size:14px; } .s-liste em { font-style:normal; font-size:14px; text-align:right; } .saison a { color:#3fe0d0; }
     @media (max-width:480px) { .s-cases { grid-template-columns:1fr 1fr; } .s-liste li { grid-template-columns:104px 1fr; } .s-liste em { grid-column:2; text-align:left; } }`;
   document.head.appendChild(st);
+  if (panneau) { window.MA_SAISON = { sien, bloc }; return; }
   const base = cartesAccueil;
   window.cartesAccueil = () => { const h = base(), i = h.indexOf('<div class="categorie">'); return i < 0 ? h + bloc() : h.slice(0, i) + bloc() + h.slice(i); };
 })();
