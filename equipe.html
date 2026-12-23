@@ -238,8 +238,8 @@ function STATS() { if (statsCache && !exempleP) return statsCache; const s = {};
   listeP().filter(p => p.faite).forEach(p => p.items.forEach(x => { if (!x.fait) return; const v = s[x.id] || (s[x.id] = { fois: 0, derniere: "" }); v.fois++; if (p.date > v.derniere) v.derniere = p.date; }));
   if (!exempleP) statsCache = s; return s; }
 const dejaFait = id => { const v = STATS()[id]; return v ? `✅ fait ${v.fois} fois, en dernier le ${quand(v.derniere)}` : "jamais fait"; };
-function nouvelle(items) { const n = (PR.liste.reduce((m, p) => Math.max(m, +p.n || 0), 0)) + 1;
-  PR.liste.push({ n, date: auj(), faite: false, note: "", items: items.map(id => ({ id, min: minDefaut(id) })) }); garderP(); location.hash = "p-" + n; }
+function nouvelle(items, minutes) { const n = (PR.liste.reduce((m, p) => Math.max(m, +p.n || 0), 0)) + 1;
+  PR.liste.push({ n, date: auj(), faite: false, note: "", items: items.map(id => ({ id, min: (minutes || {})[id] || minDefaut(id) })) }); garderP(); location.hash = "p-" + n; }
 
 function dessinerPratiques() {
   const z = $("contenu"), L = listeP();
@@ -248,7 +248,7 @@ function dessinerPratiques() {
   const t = document.createElement("div"); t.className = "pbarre";
   const a = document.createElement("button"); a.className = "gros"; a.textContent = "➕ Nouvelle pratique"; a.onclick = () => { exempleP = false; nouvelle([]); }; t.appendChild(a);
   (typeof PLANS !== "undefined" ? PLANS : []).filter((pl, i) => !window.CATEGORIE || CATEGORIE.planPermis(i)).forEach(pl => { const b = document.createElement("button"); b.className = "calme"; b.textContent = pl.ico + " " + pl.nom.replace("Pratique ", "Plan ").replace(" minutes", " min").replace("avancée", "avancé");
-    b.title = "Partir de ce plan"; b.onclick = () => { exempleP = false; nouvelle(pl.jeux.filter(id => JEUX[id])); }; t.appendChild(b); });
+    b.title = "Partir de ce plan"; b.onclick = () => { exempleP = false; nouvelle(pl.jeux.filter(id => JEUX[id]), pl.details && pl.details.minutes); }; t.appendChild(b); });
   z.appendChild(t);
   bloc("note", "Tes pratiques restent <b>sur cet appareil</b> : utilise toujours le même pour garder ton historique.");
   if (!L.length) { const v = bloc("vide", "Aucune pratique pour l'instant.<br>Touche « Nouvelle pratique », ou pars d'un plan tout prêt.<br><br>"); const b = document.createElement("button"); b.className = "calme"; b.textContent = "Voir un exemple"; b.onclick = () => { exempleP = true; dessinerListe(); }; v.appendChild(b); return; }
@@ -351,7 +351,7 @@ function dessinerCote(id, erreur) {
   const li = t => t.map(x => "<li>" + x + "</li>").join("");
   if (!m) { const f = j.fiche;
     z.innerHTML = `<section id="pSuivi"></section><section><h3>ℹ️ ${f ? "L'exercice" : "Le dessin"}</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${j.contre}</span>${f ? `<span class="puce">👥 ${f.joueurs}</span><span class="puce">${f.minutes} min</span>` : ""}</div>${j.resume}</section>` +
-      (f ? `<section><h3>⚠️ L'erreur à surveiller</h3>${f.erreur}</section><section><h3>🔧 Adapter</h3><ul><li><b>Plus facile :</b> ${f.facile}</li><li><b>Plus dur :</b> ${f.dur}</li></ul></section>` : "") +
+      (f ? `${f.materiel ? `<section><h3>🎒 Matériel</h3>${f.materiel.join(", ")}</section>` : ""}<section><h3>⚠️ L'erreur à surveiller</h3>${f.erreur}</section><section><h3>🔧 Adapter</h3><ul><li><b>Plus facile :</b> ${f.facile}</li><li><b>Plus dur :</b> ${f.dur}</li></ul></section>` : "") +
       (c ? `<section><h3>📏 Les règles</h3><div class="bas" style="margin:0 0 9px"><span class="puce">${nomNiveau(c.niveau)}</span></div><ul>${li(c.regles)}</ul></section>` + (c.si && c.si.length ? `<section><h3>🔁 ${j.nous === "def" ? "Si l'attaque s'adapte" : "Si la défense s'adapte"}</h3><ul>${li(c.si)}</ul></section>` : "") + `<section><h3>🏋️ Comment l'enseigner</h3><ol>${li(c.enseigner)}</ol></section>` : "") +
       exosEtSources(c, j.sources);
     return suiviPratique(id); }

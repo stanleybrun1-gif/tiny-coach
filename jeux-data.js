@@ -8885,7 +8885,7 @@ JEUX["ex-backdoor"].court = "Elle me refuse trop ? Je coupe dans son dos.";
 JEUX["hh-horns"].court = "Deux grandes aux coudes : écran pour la meneuse, l'autre s'écarte.";
 JEUX["hh-ucla"].court = "Passe à l'aile, et la meneuse coupe en frôlant l'écran.";
 JEUX["hh-flex"].court = "L'écran au panier : elle traverse sous le panier.";
-JEUX["hh-passe-va"].court = "Je passe, je coupe, une autre prend ma place.";
+JEUX["hh-passe-va"].court = "Je passe, je coupe, une coéquipière prend ma place.";
 JEUX["hh-pnr-coin"].court = "Pick and roll : si le coin aide, passe au coin.";
 JEUX["hh-pick-pop"].court = "L'écran, puis la grande recule et tire.";
 JEUX["hh-hand-off"].court = "La grande donne de main à main et devient l'écran.";
@@ -12593,7 +12593,7 @@ JEUX["ex-p4-milieu-zone"].etapes[5] = {texte:"<b>5</b> marque près du panier.",
   r(JEUX["ex-tt-3c2"].fiche, "facile", "Les défenseurs marchent.", "Les défenseuses marchent.");
   r(JEUX["ex-tt-3c2"].etapes[1], "texte", "l'arrête au haut de la raquette.", "l'arrête en haut de la raquette.");
   r(JEUX["ex-p1-lire-pnr"], "resume", "La meneuse passe l'écran pour marquer d'abord. Elle regarde la défenseuse de la grande, qui lui dit quoi faire : si elle sort, passe à terre ; si elle recule, tir.", "La meneuse utilise l'écran en pensant d'abord à marquer. Elle regarde la défenseuse de la grande : si elle sort, passe à terre ; si elle recule, tir.");
-  r(JEUX["ex-p1-lire-pnr"].fiche, "erreur", "Regarder son propre défenseur au lieu du défenseur de l'écran.", "Regarder sa propre défenseuse au lieu de la défenseuse de la grande.");
+  r(JEUX["ex-p1-lire-pnr"].fiche, "erreur", "Regarder son propre défenseur au lieu du défenseur de l'écran.", "Regarder sa défenseuse au lieu de la défenseuse de la grande.");
   r(JEUX["ex-p1-lire-pnr"].etapes[4], "texte", "Si <b>X5</b> avait reculé, <b>1</b> tirait.", "Si <b>X5</b> recule, <b>1</b> tire.");
   r(JEUX["ex-j-golf"], "resume", "Dix lancers chacun, deux à la fois.", "Dix lancers chacune, deux à la fois.");
   r(JEUX["ex-j-golf"].etapes[3], "texte", "Dix lancers chacun.", "Dix lancers chacune.");
@@ -12972,7 +12972,7 @@ JEUX["ex-j-3c1"].etapes[2].texte = "<b>2</b> attaque le panier. <b>1</b> et <b>3
 
 /* ex-j-remplace, étape 3 : 1 coupait en passant à travers X1 (même ligne). X1 recule vers le ballon à la passe,
    puis suit 1 du côté du ballon. Étape 4 : X1 part de sa nouvelle place. Textes au féminin. */
-JEUX["ex-j-remplace"].resume = "À trois contre trois : on passe, on coupe au panier, une autre prend la place. Au sifflet, on joue pour vrai.";
+JEUX["ex-j-remplace"].resume = "À trois contre trois : on passe, on coupe au panier, une coéquipière prend la place. Au sifflet, on joue pour vrai.";
 JEUX["ex-j-remplace"].fiche.facile = "À trois, sans défenseuse.";
 JEUX["ex-j-remplace"].etapes[0].texte = "<b>1</b> en haut avec le ballon. Les défenseuses suivent, sans voler le ballon.";
 JEUX["ex-j-remplace"].etapes[1] = { texte: "<b>1</b> passe à <b>2</b>. <b>X1</b> recule vers le ballon.", att: {}, def: { "X1": [285, 265] }, ballon: 2 };
@@ -13325,7 +13325,7 @@ JEUX["ex-l-renverse"].etapes[3].texte = "De l'autre côté, elle pose le ballon 
 JEUX["ex-l-lancer-pression"].resume = "« On perd de 1, il ne reste plus de temps. » Une joueuse tire 2 lancers, toute l'équipe attend le résultat.";
 JEUX["ex-l-lancer-pression"].etapes[2].texte = "On lui redonne le ballon. Elle refait <b>exactement</b> la même routine.";
 JEUX["ex-l-lancer-pression"].etapes.splice(4, 1,
-  { texte: "Deux ratés ? Toute l'équipe, coach compris si elle veut, court jusqu'au milieu…", att: { "1": [250, 310], "2": [120, 290], "3": [380, 290], "4": [160, 300], "5": [340, 300] } },
+  { texte: "Deux ratés ? Toute l'équipe, et le coach s'il le veut, court jusqu'au milieu…", att: { "1": [250, 310], "2": [120, 290], "3": [380, 290], "4": [160, 300], "5": [340, 300] } },
   { texte: "…jusqu'à la ligne du milieu. Puis une autre tireuse essaie.", att: { "1": [250, 420], "2": [90, 420], "3": [410, 420], "4": [170, 420], "5": [330, 420] } }
 );
 
@@ -15587,7 +15587,7 @@ JEUX["ex-w1-lf-trio"] = {
   titre: "Lancers francs à trois : tireuse, rebondeuse, coureuse",
   contre: "exercice — lancers francs",
   resume: "Trois joueuses par panier. La tireuse tire deux lancers francs, la rebondeuse récupère le ballon, la coureuse fait un tour de terrain en sprint. Puis on change : la coureuse fatiguée devient la tireuse, comme en match (Coach's Clipboard).",
-  court: "Je cours, j'arrive essoufflée, je tire mes deux lancers.",
+  court: "Je cours, j'arrive à bout de souffle, je tire mes deux lancers.",
   fiche: { joueurs: "3 par panier", minutes: 8, erreur: "Baisser le ballon pour prendre son rythme : ça ajoute une chance de rater. Le ballon reste haut et le rythme vient des jambes.", facile: "Mettre plus de joueuses par panier : elles courent moins souvent, donc elles sont moins fatiguées (Basketball For Coaches).", dur: "La tireuse court aussi si elle rate : un raté, un aller-retour ; deux ratés, un tour de terrain (Basketball For Coaches)." },
   sources: [
     { nom: "Coach's Clipboard, Free Throw Drills (Shooter-Rebounder-Runner)", region: "USA", url: "https://www.coachesclipboard.net/youth/FreeThrowDrills.html" },
@@ -15600,7 +15600,7 @@ JEUX["ex-w1-lf-trio"] = {
     { texte: "<b>2</b> prend le rebond. <b>3</b> continue de courir.", att: { "2": [258,85], "3": [300,462] }, ballon: "2" },
     { texte: "<b>2</b> redonne le ballon à <b>1</b>.", att: { "3": [60,420] }, ballon: "1" },
     { texte: "<b>1</b> tire son deuxième lancer franc. <b>3</b> finit son tour.", att: { "3": [90,230] }, tir: true },
-    { texte: "On change : <b>3</b>, essoufflée, devient la tireuse. <b>1</b> va au rebond, <b>2</b> part courir.", att: { "3": [250,195], "1": [245,105], "2": [420,230] }, ballon: "3" }
+    { texte: "On change : <b>3</b>, à bout de souffle, devient la tireuse. <b>1</b> va au rebond, <b>2</b> part courir.", att: { "3": [250,195], "1": [245,105], "2": [420,230] }, ballon: "3" }
   ]
 };
 
@@ -15965,7 +15965,7 @@ JEUX["ex-m-euro"] = {
   "fiche": {
     "joueurs": "1 et plus",
     "minutes": 8,
-    "erreur": "Prendre le ballon trop tôt : on ajoute un pas et c'est un marcher. Prends-le à environ un grand pas du cône. Dans les règles américaines des high schools et des universités, les arbitres sont plus sévères sur ce pas.",
+    "erreur": "Prendre le ballon trop tôt : on ajoute un pas et c'est un marcher. Prends-le à environ un grand pas du cône. Aux États-Unis, au high school et à l'université, le premier pied au sol après la prise du ballon est le pied de pivot : les pas permis ne sont pas les mêmes qu'ici.",
     "facile": "En marchant, sans dribble : droite, gauche, on finit.",
     "dur": "Le coach remplace le cône, bras levés, sans bouger. Ensuite, une vraie défense."
   },
@@ -16214,5 +16214,136 @@ JEUX["ex-m-stepback"] = {
     }
   ]
 };
+
+/* Matériel de chaque exercice et cônes ajoutés aux dessins (2026-12-23, proposés par l'agent Réviseur : travail/exercices-complets-2026-12-23.md) */
+{
+  const MATERIEL = {"ex-layup-2files":["2 ballons par panier"],
+    "ex-mikan":["1 ballon par joueuse","1 chronomètre"],
+    "ex-slalom":["1 ballon par joueuse","4 cônes par file","1 chronomètre"],
+    "ex-tt-zigzag":["1 ballon pour 2","5 cônes par couloir"],
+    "ex-coupe-v":["1 ballon pour 3"],
+    "ex-donne-va":["1 ballon pour 2 ou 3"],
+    "ex-tt-huit":["1 ballon pour 3"],
+    "ex-tt-3c2":["1 ballon par groupe","2 couleurs de dossards"],
+    "ex-shell":["1 ballon par groupe de 8","2 couleurs de dossards"],
+    "ex-closeout":["1 ballon pour 2 et le coach"],
+    "ex-pick-roll":["1 ballon pour 4"],
+    "ex-ecran-bas":["1 ballon pour 4"],
+    "ex-cercle-blocage":["1 ballon","2 couleurs de dossards"],
+    "ex-singe":["1 ballon pour 3"],
+    "ex-etoile":["1 ballon pour 5, 2 pour la version difficile"],
+    "ex-autour-monde":["1 ballon par joueuse ou pour 2","5 cônes par panier"],
+    "ex-tt-navette":["4 cônes","1 chronomètre"],
+    "ex-agilite":["3 cônes par couloir","1 chronomètre"],
+    "ex-1c1-aile":["1 ballon pour 2"],
+    "ex-penetre-passe":["1 ballon pour 4"],
+    "ex-drop-step":["1 ballon pour 3"],
+    "ex-handoff":["1 ballon pour 3"],
+    "ex-flare":["1 ballon pour 4"],
+    "ex-2c1":["1 ballon pour 3"],
+    "ex-backdoor":["1 ballon pour 3"],
+    "ex-p1-pression":["1 ballon pour 2","1 chronomètre (8 secondes)"],
+    "ex-p1-piege":["1 ballon pour 4"],
+    "ex-p1-penetre-coin":["1 ballon pour 4"],
+    "ex-p1-lire-pnr":["1 ballon pour 4"],
+    "ex-p2-tir-ecran":["1 ballon pour 4"],
+    "ex-p2-mouvement":["1 ballon pour 2","5 cônes par panier"],
+    "ex-p2-feinte":["1 ballon pour 2"],
+    "ex-p2-defendre":["1 ballon pour 4"],
+    "ex-p3-triple":["1 ballon pour 3"],
+    "ex-p3-coupe":["1 ballon pour 3"],
+    "ex-p3-aile-ca":["1 ballon pour 3","3 cônes par côté"],
+    "ex-p3-aide":["1 ballon pour 4"],
+    "ex-p4-pick-pop":["1 ballon pour 4"],
+    "ex-p4-haut-bas":["1 ballon pour 5"],
+    "ex-p4-milieu-zone":["1 ballon par groupe","2 couleurs de dossards"],
+    "ex-p4-rebond-sortie":["1 ballon pour 3 et le coach"],
+    "ex-p5-position":["1 ballon pour 3"],
+    "ex-p5-crochet":["1 ballon pour 1 ou 2"],
+    "ex-p5-roll":["1 ballon pour 4"],
+    "ex-p5-proteger":["1 ballon pour 4"],
+    "ex-j-bataille":["1 ballon par joueuse","4 cônes par espace","1 chronomètre"],
+    "ex-j-dernier":["1 ballon par joueuse"],
+    "ex-j-tir-passe":["1 ballon pour 3"],
+    "ex-j-3c1":["1 ballon pour 4"],
+    "ex-j-remplace":["1 ballon pour 6","2 couleurs de dossards","1 sifflet"],
+    "ex-j-3c2-2c1":["1 ballon par groupe","2 couleurs de dossards"],
+    "ex-j-shell-vrai":["1 ballon par groupe de 8","2 couleurs de dossards"],
+    "ex-j-retard":["1 ballon par groupe","2 couleurs de dossards"],
+    "ex-j-50":["1 ballon","2 couleurs de dossards"],
+    "ex-j-numeros":["1 ballon","couleurs de dossards selon le nombre d'équipes"],
+    "ex-j-continu":["1 ballon","3 couleurs de dossards","1 chronomètre"],
+    "ex-j-roi":["2 ballons","4 couleurs de dossards","1 chronomètre"],
+    "ex-j-sans-dribble":["1 ballon","2 couleurs de dossards"],
+    "ex-j-4-passes":["1 ballon","2 couleurs de dossards"],
+    "ex-j-fin-match":["1 ballon","2 couleurs de dossards","1 chronomètre","1 tableau de pointage"],
+    "ex-r-defensif":["1 ballon pour 3"],
+    "ex-r-offensif":["1 ballon pour 3"],
+    "ex-r-superman":["1 ballon par joueuse","2 cônes par panier"],
+    "ex-r-zone":["1 ballon","2 couleurs de dossards"],
+    "ex-d-poste":["1 ballon pour 4"],
+    "ex-d-pnr":["1 ballon pour 4"],
+    "ex-d-repli":["1 ballon","2 couleurs de dossards","1 sifflet"],
+    "ex-d-rotation":["1 ballon par groupe de 8","2 couleurs de dossards"],
+    "ex-v-sortie":["1 ballon pour 2 et le coach"],
+    "ex-v-zone":["1 ballon","2 couleurs de dossards"],
+    "ex-v-onze":["1 ballon"],
+    "ex-v-2c2":["1 ballon pour 4","2 couleurs de dossards"],
+    "ex-demarquer":["1 ballon pour 6","2 couleurs de dossards"],
+    "ex-e-tire-passe":["1 ballon pour 3"],
+    "ex-e-sans-dribble":["1 ballon pour 3"],
+    "ex-e-roue":["1 ballon par groupe de 5"],
+    "ex-e-carres":["1 ballon pour 6","4 cônes","2 couleurs de dossards"],
+    "ex-f-21":["1 ou 2 ballons par équipe","2 cônes par panier"],
+    "ex-f-crocodile":["1 ballon par joueuse si possible"],
+    "ex-f-relais":["1 ballon par équipe","3 cônes de départ","1 chronomètre"],
+    "ex-l-renverse":["1 ballon pour 2 ou 3"],
+    "ex-l-lancer-pression":["1 ballon par panier"],
+    "ex-sa-panier-axe-balle":["1 ballon pour 7","2 couleurs de dossards"],
+    "ex-sa-closeout-3c1":["1 ballon pour 4"],
+    "ex-sa-boxer":["1 ballon","2 couleurs de dossards"],
+    "ex-sb-piege-coin":["1 ballon pour 3"],
+    "ex-sb-cercle-piege":["1 ballon","2 couleurs de dossards"],
+    "ex-sb-zone-avants":["1 ballon pour 5"],
+    "ex-sc-slip":["2 ballons par groupe de 6"],
+    "ex-sc-poseuse":["1 ballon pour 6","2 couleurs de dossards"],
+    "ex-sd-ligne-passe":["1 ballon pour 4"],
+    "ex-sd-puzzle":["1 ballon pour 5","6 cônes par groupe","1 chronomètre"],
+    "ex-sd-lf-rebond":["1 ballon par panier"],
+    "ex-w1-appuis-layup":["1 ballon pour 1 ou 2"],
+    "ex-w1-tir-dribble":["1 ballon pour 1 ou 2"],
+    "ex-w1-forme-trois":["1 ballon pour 3, plus si possible"],
+    "ex-w1-lf-trio":["1 ballon par panier","4 cônes pour le tour"],
+    "ex-w1-lf-swish":["1 ballon par panier"],
+    "ex-w2-coin":["1 ballon pour 2","2 cônes par coin"],
+    "ex-w2-explosion":["1 ballon par joueuse"],
+    "ex-w2-346":["1 ballon par joueuse"],
+    "ex-w2-kob":["1 ballon pour 2"],
+    "ex-w2-pacman":["1 ballon par joueuse, sauf la chasseuse"],
+    "ex-w3-coale":["2 ballons"],
+    "ex-w3-decisions-poste":["1 ballon par groupe","2 couleurs de dossards"],
+    "ex-w3-lire-mains":["1 ballon pour 3 à 6"],
+    "ex-w3-poche-coupe":["1 ballon pour 2"],
+    "ex-w3-5-passes":["1 ballon pour 2 et le coach"],
+    "ex-w4-refus-aile":["2 ou 3 ballons près du coach"],
+    "ex-w4-contenir":["1 ballon pour 2","1 cône"],
+    "ex-w4-rebond-retard":["1 ballon pour 2"],
+    "ex-w4-wake-forest":["1 ballon","2 couleurs de dossards"],
+    "ex-w4-penetre-rebond":["1 ballon pour 6","2 couleurs de dossards"],
+    "ex-m-euro":["1 ballon par joueuse","1 cône par file"],
+    "ex-m-floater":["1 ballon par joueuse","2 cônes par file"],
+    "ex-m-stepback":["1 ballon par joueuse","1 cône par file"]};
+  const CONES = {"ex-p2-mouvement":[[440,80],[412,222],[250,305],[88,222],[60,80]],
+    "ex-p3-aile-ca":[[75,640],[75,450],[85,235]],
+    "ex-j-bataille":[[170,150],[380,150],[380,310],[170,310]],
+    "ex-f-21":[[195,225],[305,225]],
+    "ex-f-relais":[[65,365],[215,365],[365,365]],
+    "ex-sd-puzzle":[[90,190],[250,190],[410,190],[90,450],[250,450],[410,450]],
+    "ex-w1-lf-trio":[[446,380],[300,432],[95,395],[125,260]],
+    "ex-w2-coin":[[365,20],[365,175]],
+    "ex-w4-contenir":[[205,575]]};
+  for (const id in MATERIEL) if (JEUX[id] && JEUX[id].fiche) JEUX[id].fiche.materiel = MATERIEL[id];
+  for (const id in CONES) if (JEUX[id] && !JEUX[id].cones) JEUX[id].cones = CONES[id];
+}
 
 }

@@ -47,6 +47,7 @@ const $ = id => document.getElementById(id);
 { const v = window.CATEGORIE && CATEGORIE.verrou(); if (v && v !== "Juvénile") location.replace($("accueil").getAttribute("href")); }
 const prat = typeof MEMBRES !== "object" || MEMBRES.ouvert("prat");
 const S = { usab: ["USA Basketball : heures, repos, sommeil", "https://www.usab.com/play/youth-basketball-guidelines"], nsca: ["NSCA : la musculation chez les jeunes", "https://www.nsca.com/globalassets/about/position-statements/position_stand_youth_resistance_training---2009.pdf"],
+  nbay: ["NBA et USA Basketball : guide des jeunes", "https://youthguidelines.nba.com"],
   shred: ["Étude SHRed : échauffement de prévention", "https://pubmed.ncbi.nlm.nih.gov/34972488/"], s17: ["Les 17 largeurs", "https://onlinebasketballplaybook.com/ask-the-coach/practice/what-are-17s-in-basketball-conditioning/"],
   clip: ["Coach's Clipboard : actions et lectures", "https://www.coachesclipboard.net/modern-offensive-basketball-toolkit.html"], tirs: ["Coach's Clipboard : jeux de tir", "https://www.coachesclipboard.net/TeamShootingDrills.html"],
   miller: ["Archie Miller : tir en 2 minutes", "https://coachingtoolbox.net/archie-miller-shooting-drill"], bfc: ["Basketball For Coaches : exercices des arrières", "https://www.basketballforcoaches.com/basketball-drills-for-guards/"],
@@ -67,7 +68,7 @@ const SEANCES = {
 const POSITIONS = {
   "Meneuse": ["Pick and roll, peu de ballons perdus, défense sur la porteuse de balle.", ["ex-p1-lire-pnr", "ex-p1-pression", "ex-p1-piege", "ex-p1-penetre-coin", "ex-w3-lire-mains"]],
   "Arrière et ailière": ["Tir à 3 points, jeu sans ballon, défendre plusieurs positions.", ["ex-p2-tir-ecran", "ex-flare", "ex-p2-mouvement", "ex-p3-aile-ca", "ex-closeout", "ex-p2-defendre"]],
-  "Intérieure": ["Bons écrans, rebonds, protéger le panier, finir près du cercle.", ["ex-p5-roll", "ex-p4-pick-pop", "ex-w3-decisions-poste", "ex-p5-crochet", "ex-p5-proteger", "ex-w4-rebond-retard"]] };
+  "Pivot": ["Bons écrans, rebonds, protéger le panier, finir près du cercle.", ["ex-p5-roll", "ex-p4-pick-pop", "ex-w3-decisions-poste", "ex-p5-crochet", "ex-p5-proteger", "ex-w4-rebond-retard"]] };
 /* nom, quand, comment, pour s'exercer, exercice dessiné */
 const MOUVEMENTS = {
   "Avec le ballon": [
@@ -113,7 +114,7 @@ const choix = (cle, o, v) => `<div class="choix">${Object.keys(o).map(k => `<but
 const VUES = {
   semaine: ["📅 Semaine", () => choix("saison", SEMAINES, saison) + carte(saison, SEMAINES[saison].map(([j, t]) => `<div class="jour"><b>${j}</b><span>${t}</span></div>`).join("")) +
     carte("Pour ne pas se blesser", "<ul><li>Au plus 14 heures de basket organisé par semaine.</li><li>Au moins 1 jour de repos complet, et 8 à 10 heures de sommeil par nuit.</li><li>Au plus 9 ou 10 mois de basket organisé par année.</li><li>Plus de pratiques ou de matchs ? On enlève une séance.</li><li>Douleur : on arrête et on en parle à un adulte.</li></ul>") +
-    '<p class="doux">La semaine est une proposition de Brown, à ajuster avec le coach. Le but est de progresser : ce n\'est pas une garantie de jouer en NCAA.</p>' + sources("usab")],
+    '<p class="doux">La semaine est une proposition de Brown, à ajuster avec le coach. Le but est de progresser : ce n\'est pas une garantie de jouer en NCAA.</p>' + sources("usab", "nbay")],
   seances: ["🏀 Séances", () => '<p>60 minutes, seule ou à deux : 10 min d\'échauffement, 45 min de travail, 5 min de retour au calme.' + (prat ? " Touche un exercice pour voir le dessin." : "") + "</p><br>" +
     Object.entries(SEANCES).map(([n, l]) => carte(n, l.map(([x, m, t]) => JEUX[x] ? exo(x, t || m + " min") : libre(x, m + " min")).join(""))).join("") +
     "<h2>Selon la position</h2>" + choix("position", POSITIONS, position) + carte(position, `<p>${POSITIONS[position][0]}</p><br>` + POSITIONS[position][1].map(x => exo(x)).join("")) +
@@ -127,7 +128,7 @@ const VUES = {
     carte("3-2-1", "<p>9 positions. À chaque position : un tir à 3 points, une feinte et un tir, un lay-up. 3, 2 et 1 points. La plus haute marque gagne.</p>") +
     "<h2>En petit groupe</h2>" + carte("Décider vite", ["ex-e-tire-passe", "ex-j-3c1", "ex-v-2c2", "ex-w4-contenir", "ex-demarquer", "ex-w4-penetre-rebond"].map(x => exo(x)).join("")) +
     "<h2>En équipe</h2>" + carte("Comme en match", ["ex-j-continu", "ex-j-sans-dribble", "ex-j-roi", "ex-w4-wake-forest", "ex-j-fin-match"].map(x => exo(x)).join("")) + sources("bfc", "tirs", "miller")],
-  physique: ["💪 Physique", () => carte("Échauffement de prévention, 10 min", "<ul><li>Course avec genoux hauts, talons aux fesses, pas de côté.</li><li>Fentes en marchant.</li><li>Squats sur une jambe, genou bien aligné.</li><li>Planche et pont.</li><li>Petits sauts : atterris doucement et tiens 2 secondes.</li></ul><p>Dans une étude sur des jeunes au basket, ce type d'échauffement a réduit les blessures aux chevilles et aux genoux de 36 %.</p>") +
+  physique: ["💪 Physique", () => carte("Échauffement de prévention, 10 min", "<ul><li>Course avec genoux hauts, talons aux fesses, pas de côté.</li><li>Fentes en marchant.</li><li>Squats sur une jambe, genou bien aligné.</li><li>Planche et pont.</li><li>Petits sauts : atterris doucement et tiens 2 secondes.</li></ul><p>Dans une étude au basket, les équipes de jeunes qui faisaient un échauffement de ce genre ont eu 36 % moins de blessures aux chevilles et aux genoux.</p>") +
     carte("Force, 30 min, 2 ou 3 fois par semaine", "<p>Jamais deux jours de suite, et avec un adulte qualifié.</p><ul><li>Squats, fentes, pompes, tirage, pont : 1 à 3 séries de 6 à 15.</li><li>Planche : 3 fois 30 secondes.</li><li>Sauts : 1 à 3 séries de 3 à 6, avec du repos.</li></ul><p>Commence avec le poids du corps. Le bon geste vient avant la charge.</p>") +
     carte("Vitesse et souffle", ["ex-agilite", "ex-tt-navette"].map(x => exo(x)).join("")) +
     carte("Le test des 17 largeurs", "<p>17 traversées du terrain, d'une ligne de côté à l'autre, en environ 60 secondes. Repos de 2 ou 3 minutes. Des équipes universitaires s'en servent avant la saison. C'est un test, à faire de temps en temps, jamais une punition.</p>") + sources("shred", "nsca", "s17")],

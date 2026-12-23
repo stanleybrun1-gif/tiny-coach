@@ -300,7 +300,7 @@ function choisir(id) {
   document.getElementById("contre").textContent = j.contre + " — " + j.resume;
   { const c = document.getElementById("court"); c.textContent = j.court ? (/^(exercice|jeu de mouvement)/.test(j.contre) ? "🗣️ À dire : " : "🗣️ Au temps mort : ") + NOMS.texte(j.court, j).replace(/<\/?b>/g, "") : ""; c.style.display = j.court ? "" : "none"; }
   { const f = j.fiche, z = document.getElementById("fiche"); z.hidden = !f; z.parentNode.classList.toggle("fichee", !!f);
-    z.innerHTML = f ? `<div class="puces"><span>👥 ${nbJoueuses(f.joueurs)}</span><span>⏱️ ${f.minutes} min</span></div><p><b>👀 À surveiller</b>${f.erreur}</p><p class="f"><b>🟢 Plus facile</b>${f.facile}</p><p class="d"><b>🔴 Plus difficile</b>${f.dur}</p>` : ""; }
+    z.innerHTML = f ? `<div class="puces"><span>👥 ${nbJoueuses(f.joueurs)}</span><span>⏱️ ${f.minutes} min</span></div>${f.materiel ? `<p><b>🎒 Matériel</b>${f.materiel.join(", ")}</p>` : ""}<p><b>👀 À surveiller</b>${f.erreur}</p><p class="f"><b>🟢 Plus facile</b>${f.facile}</p><p class="d"><b>🔴 Plus difficile</b>${f.dur}</p>` : ""; }
   reserver();
   dessinerTerrain(j.terrain === "complet");
   { /* Remises en jeu : on élargit le cadre pour voir en entier le joueur derrière la ligne */

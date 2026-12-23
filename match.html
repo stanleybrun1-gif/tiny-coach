@@ -32,6 +32,8 @@
   .rien { grid-column:1 / -1; color:var(--doux); font-size:20px; padding:20px; }
   #plan { flex:1; display:none; overflow:auto; background:var(--carte); border-radius:16px; padding:22px 26px; font-size:20px; line-height:1.5; }
   #plan h2 { margin:0 0 12px; } #plan p { margin:0 0 12px; } #plan b { color:var(--orange); }
+  #plan h3 { margin:22px 0 8px; color:var(--orange); font-size:20px; } #plan ul, #plan ol { margin:0 0 12px; padding-left:24px; } #plan li { margin:5px 0; } .infoPlan { border-top:1px solid var(--bord); margin-top:16px; padding-top:14px; }
+  .activite { border:1px solid var(--bord); border-radius:14px; padding:0 14px; margin:0 0 10px; } .activite[open] { padding-bottom:14px; } .activite summary { cursor:pointer; padding:13px 0; font-weight:700; } .activite summary small { display:block; font-weight:400; color:var(--doux); font-size:14px; margin-top:3px; } .toutOuvrir { margin:0 0 12px; font-size:15px; }
   .voirPlan #plan { display:block; } .voirPlan iframe { display:none; }
   #jeux button.lePlan { border-style:dashed; }
   @media (max-width:700px) {
@@ -126,7 +128,7 @@ function afficher(g) {
     b.innerHTML = `<div class="ico">${p.ico}</div><b>${p.nom}</b><small>${p.plan || pratique() ? n + " exercice" + (n > 1 ? "s" : "") : n + " jeu" + (n > 1 ? "x" : "")}</small>`;
     b.onclick = () => entrer({ p:PROBLEMES.indexOf(p) }); zone.appendChild(b);
   });
-  if (g === "L") { const b = document.createElement("button"); b.className = "tuile"; b.innerHTML = '<div class="ico">📅</div><b>Mes pratiques</b><small>Celles que tu as préparées</small>'; b.onclick = () => { location.href = "equipe.html#pratiques"; }; zone.appendChild(b); }
+  if (g === "L") { const b = document.createElement("button"); b.className = "tuile"; b.innerHTML = '<div class="ico">📅</div><b>Mes pratiques</b><small>Tes pratiques déjà préparées</small>'; b.onclick = () => { location.href = "equipe.html#pratiques"; }; zone.appendChild(b); }
 }
 function mode() {
   const m = MODES[pratique() ? "pratique" : "match"];
@@ -153,13 +155,22 @@ $("cherche").oninput = () => {
   t.forEach(id => { const b = document.createElement("button"); b.className = "tuile"; b.innerHTML = `<b>${JEUX[id].titre}</b><small>${JEUX[id].resume}</small>`;
     b.onclick = () => entrer({ ids:t, id }); zone.appendChild(b); });
 };
+/* Le plan avec chaque activité au complet (2026-12-23) : déroulement, matériel, quoi dire, erreur, plus facile, plus difficile */
+function activites(pl) {
+  const D = pl.details; if (!D) return "";
+  const li = l => "<ul>" + l.map(x => "<li>" + x + "</li>").join("") + "</ul>";
+  return `<div class="infoPlan"><p><b>🎯 But :</b> ${D.but}</p><p><b>🎒 À préparer pour 12 :</b> ${D.materiel}</p><p><b>🗣️ À dire :</b> ${D.dire}</p></div><h3>🏀 Les activités au complet</h3><button type="button" class="retour toutOuvrir" data-ouvrir>Tout ouvrir ou fermer</button>` +
+    pl.jeux.filter(id => JEUX[id]).map(id => { const j = JEUX[id], f = j.fiche; return `<details class="activite"><summary>${j.titre}<small>⏱️ ${D.minutes[id] || f.minutes} min · 👥 ${f.joueurs}</small></summary><p>${j.resume}</p>${f.materiel ? `<p><b>🎒 Matériel :</b> ${f.materiel.join(", ")}</p>` : ""}<p><b>👣 Déroulement :</b></p><ol>${j.etapes.map(e => "<li>" + e.texte + "</li>").join("")}</ol><p><b>🗣️ À dire :</b> « ${j.court} »</p><p><b>👀 Erreur à surveiller :</b> ${f.erreur}</p><p><b>Plus facile :</b> ${f.facile}</p><p><b>Plus difficile :</b> ${f.dur}</p><button type="button" class="retour" data-voir="${id}">▶ Voir le dessin</button></details>`; }).join("") +
+    `<h3>👥 Si on est 8, 10 ou 12</h3>${li(D.nombre)}<h3>🏀 Un ou deux paniers</h3>${li(D.paniers)}<h3>✅ Ça a marché si</h3>${li(D.reussi)}`;
+}
 function ouvrir(p, choisi) {
   document.getElementById("e1").classList.remove("on"); document.getElementById("e2").classList.add("on");
   document.getElementById("titre").textContent = p.nom;
   const l = document.getElementById("jeux"); l.innerHTML = ""; document.body.classList.remove("voirPlan");
   if (p.plan) {
     const b = document.createElement("button"); b.className = "lePlan"; b.innerHTML = "📋 Le plan complet<small>Les étapes et les minutes</small>";
-    $("plan").innerHTML = "<h2>" + p.ico + " " + p.plan.nom + "</h2>" + p.plan.texte.split("\n").map(x => "<p>" + x.replace(/^(\d\)[^:]*:|Fin :|Pause eau)/, "<b>$1</b>") + "</p>").join("");
+    $("plan").innerHTML = "<h2>" + p.ico + " " + p.plan.nom + "</h2>" + p.plan.texte.split("\n").map(x => "<p>" + x.replace(/^(\d\)[^:]*:|Fin :|Pause eau)/, "<b>$1</b>") + "</p>").join("") + activites(p.plan);
+    $("plan").onclick = e => { const v = e.target.closest("[data-voir]"), o = e.target.closest("[data-ouvrir]"); if (v) montrer(v.dataset.voir); if (o) { const d = [...$("plan").querySelectorAll("details")], f = d.some(x => !x.open); d.forEach(x => x.open = f); } };
     b.onclick = () => { document.querySelectorAll("#jeux button").forEach(x => x.classList.toggle("actif", x === b)); document.body.classList.add("voirPlan"); noter(null); charger("about:blank"); };
     l.appendChild(b); if (!choisi) b.onclick();
   }

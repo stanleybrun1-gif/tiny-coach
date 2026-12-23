@@ -7,7 +7,7 @@ const GENRE = (() => {
   const lire = () => { try { return localStorage.getItem(CLE) === "garcons" ? "garcons" : "filles"; } catch (e) { return "filles"; } };
   /* Noms de personnes : féminin → masculin (singulier ; le pluriel ajoute s) */
   const NOMS = { joueuse: "joueur", "défenseuse": "défenseur", "défenseure": "défenseur", tireuse: "tireur", attaquante: "attaquant", meneuse: "meneur",
-    porteuse: "porteur", "coéquipière": "coéquipier", passeuse: "passeur", poseuse: "poseur", "ailière": "ailier", dribbleuse: "dribbleur",
+    porteuse: "porteur", "coéquipière": "coéquipier", voisine: "voisin", "piégeuse": "piégeur", passeuse: "passeur", poseuse: "poseur", "ailière": "ailier", dribbleuse: "dribbleur",
     coupeuse: "coupeur", partante: "partant", "remplaçante": "remplaçant", receveuse: "receveur", rebondeuse: "rebondeur", marqueuse: "marqueur",
     coureuse: "coureur", chasseuse: "chasseur", sauteuse: "sauteur", "piégeuse": "piégeur", "traîneuse": "traîneur", remiseuse: "remiseur",
     "entraîneuse": "entraîneur", gardienne: "gardien", "lanceuse": "lanceur", "intercepteuse": "intercepteur", "bloqueuse": "bloqueur", "titulaire": "titulaire", "athlète": "athlète",
@@ -21,7 +21,7 @@ const GENRE = (() => {
     nerveuse: "nerveux", dangereuse: "dangereux", irrespectueuse: "irrespectueux", contente: "content", forte: "fort", lente: "lent",
     active: "actif", attentive: "attentif", agressive: "agressif", prudente: "prudent", "intérieure": "intérieur", "extérieure": "extérieur",
     suivante: "suivant", gaucher: "gaucher", "gauchère": "gaucher", "droitière": "droitier", bonne: "bon", mauvaise: "mauvais", nouvelle: "nouveau",
-    "fatiguée": "fatigué", "placée": "placé", "démarquée": "démarqué", "blessée": "blessé", "libérée": "libéré", absente: "absent", disponible: "disponible",
+    "fatiguée": "fatigué", "essoufflée": "essoufflé", "visée": "visé", "placée": "placé", "démarquée": "démarqué", "blessée": "blessé", "libérée": "libéré", absente: "absent", disponible: "disponible",
     "concentrée": "concentré", "calme": "calme", heureuse: "heureux", "sérieuse": "sérieux", "rapide": "rapide", "grosse": "gros", "vieille": "vieux",
     "certaine": "certain", "sûre": "sûr", "capable": "capable", "chacune": "chacun" };
   const DET = { la: "le", une: "un", cette: "ce", sa: "son", ta: "ton", ma: "mon", toute: "tout", toutes: "tous", certaines: "certains",
@@ -80,8 +80,8 @@ const GENRE = (() => {
       return (map[dl] !== undefined ? cap(det, map[dl]) : det) + a;
     });
     // 3. pronoms : celle(s), elle(s), chacune, elle-même
-    s = s.replace(mot("celles"), m => cap(m, "ceux")).replace(mot("celle"), m => cap(m, "celui"))
-         .replace(mot("chacune"), m => cap(m, "chacun")).replace(mot("[Ee]lles?-mêmes?"), m => cap(m, m.startsWith("elles") || m.startsWith("Elles") ? "eux-mêmes" : "lui-même"));
+    s = s.replace(mot("[Cc]elles"), m => cap(m, "ceux")).replace(mot("[Cc]elle"), m => cap(m, "celui"))
+         .replace(mot("[Cc]hacune"), m => cap(m, "chacun")).replace(mot("[Ee]lles?-mêmes?"), m => cap(m, m.startsWith("elles") || m.startsWith("Elles") ? "eux-mêmes" : "lui-même"));
     // elle(s) : garde « elle » seulement si, dans la même phrase, le dernier nom féminin est une chose (la zone, la défense…)
     s = s.replace(new RegExp(`(?<![${L}])([Ee]lles?)(?![${L}'-])`, "g"), (m, e, pos, tout) => {
       const phrase = tout.slice(Math.max(0, pos - 200), pos).replace(/<[^>]*>/g, " ").split(/[.!?:;\n]/).pop();
@@ -161,7 +161,7 @@ const GENRE = (() => {
 /* Mode garçons : on met au masculin les textes des jeux (avant qu'ils soient dessinés) et tout ce qui s'affiche */
 if (GENRE.actif()) {
   if (typeof JEUX === "object") {
-    const TXT = new Set(["titre", "resume", "court", "texte", "erreur", "facile", "dur", "joueurs", "regles", "si", "enseigner"]);
+    const TXT = new Set(["titre", "resume", "court", "texte", "erreur", "facile", "dur", "joueurs", "materiel", "regles", "si", "enseigner"]);
     const passe = (o, k) => { if (typeof o === "string") return TXT.has(k) ? GENRE.garcons(o) : o; if (Array.isArray(o)) return o.map(x => passe(x, k)); if (o && typeof o === "object") { for (const c in o) if (c !== "sources" && c !== "url") o[c] = passe(o[c], typeof o[c] === "string" || Array.isArray(o[c]) ? c : k); } return o; };
     for (const id in JEUX) passe(JEUX[id]);
   }
@@ -204,9 +204,9 @@ if (GENRE.actif()) {
   const blocUsa = () => `<div class="cat-liens mon-plan"><a class="usa-basket" href="${poche ? "prep-usa.html" : "/prep-usa"}">🇺🇸 Préparation USA : le basket<small>Semaine, séances, mouvements, jeux et physique</small></a></div><details class="usa" data-sans-genre><summary>🎓 Préparation USA : l'école (NCAA)</summary>
     <p>Pour jouer à l'université aux États-Unis, l'école compte autant que le basket. On commence tôt.</p>
     <h4>Les étapes</h4><ul>
-    <li><b>Secondaire 3 :</b> les notes commencent à compter. Travaille surtout l'anglais, les maths, les sciences et les sciences humaines.</li>
-    <li><b>Secondaire 4 :</b> vérifie tes cours avec l'école et prépare une courte vidéo de matchs. En D1, les coachs peuvent appeler à partir du ${GENRE.lire() === "garcons" ? "15" : "1er"} juin.</li>
-    <li><b>Secondaire 5 :</b> termine ton DES et ouvre ton compte de certification de la NCAA. En D1, il le faut avant une visite officielle ou une bourse.</li>
+    <li><b>Secondaire 3 :</b> les notes commencent à compter. Travaille surtout l'anglais, les maths, les sciences et les sciences humaines. Ouvre un compte Profil sur le site de la NCAA.</li>
+    <li><b>Secondaire 4 :</b> vérifie tes cours avec l'école et prépare une courte vidéo de matchs. En D1, les coachs peuvent appeler à partir du ${GENRE.lire() === "garcons" ? "15" : "1er"} juin. Si une université te recrute, passe au compte de certification.</li>
+    <li><b>Secondaire 5 :</b> termine ton DES et demande ta certification finale à partir du 1er avril. Le compte de certification est obligatoire avant une visite officielle en D1, avant de signer une bourse et avant de jouer. En D3, une personne de l'étranger doit aussi avoir un compte.</li>
     <li><b>Cégep :</b> un DEC général donne 2 ans de plus pour finir les cours reconnus. Surveille la règle de l'âge.</li></ul>
     <h4>Les notes</h4><ul>
     <li>16 cours reconnus par la NCAA.</li><li>Moyenne d'au moins <b>2,3 sur 4 en D1</b> et <b>2,2 en D2</b>. En D3, chaque université décide.</li>
