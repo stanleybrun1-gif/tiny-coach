@@ -5,20 +5,20 @@ const VISITE = (() => {
   const garcons = () => { try { return localStorage.getItem("tiny-genre") === "garcons"; } catch (e) { return false; } };
   const nom = () => (typeof MEMBRES === "object" && (MEMBRES.lire() || {}).nom) || "Coach";
   const ecrans = () => [
-    { img: null, mission: true, tag: "NOTRE MISSION", titre: "Pourquoi Brown ?",
-      texte: `<b>Aider chaque coach à faire grandir ses athlètes.</b><br><br>📋 <b>Mieux préparer :</b> un plan clair pour chaque catégorie, d'Atome à Juvénile.<br>🏀 <b>Mieux décider :</b> des réponses simples et des jeux dessinés, même pendant le match.<br>🌱 <b>Mieux progresser :</b> des exercices pour les filles et les garçons, du premier dribble aux rêves d'université.<br><br>Les exercices dessinés montrent leurs sources. Tout est en français, dans ta poche, même sans Internet au gymnase.<br><br><b>Le coach, c'est toi. Brown t'aide.</b>` },
+    { img: null, mission: true, tag: "NOTRE MISSION", titre: "Pourquoi B ?",
+      texte: `<b>Aider chaque coach à faire grandir ses athlètes.</b><br><br>📋 <b>Mieux préparer :</b> un plan clair pour chaque catégorie, d'Atome à Juvénile.<br>🏀 <b>Mieux décider :</b> des réponses simples et des jeux dessinés, même pendant le match.<br>🌱 <b>Mieux progresser :</b> des exercices pour les filles et les garçons, du premier dribble aux rêves d'université.<br><br>Les exercices dessinés montrent leurs sources. Tout est en français, dans ta poche, même sans Internet au gymnase.<br><br><b>Le coach, c'est toi. B t'aide.</b>` },
     { img: "visite/1-accueil.jpg", tag: "SYSTÈME EN LIGNE", titre: `Bienvenue, ${nom()}`,
-      texte: `Brown est ton assistant de coach. Tout part de cet écran : de gros boutons, et une barre pour écrire ta question.` },
-    { img: "visite/2-question.jpg", tag: "MODULE 01 · QUESTIONS", titre: "Demande, Brown répond",
-      texte: `Écris comme au gymnase : « Comment battre une zone 2-3 ? » Brown répond simplement et te propose des jeux à voir en 2D.` },
+      texte: `B est ton assistant de coach. Tout part de cet écran : de gros boutons, et une barre pour écrire ta question.` },
+    { img: "visite/2-question.jpg", tag: "MODULE 01 · QUESTIONS", titre: "Demande, B répond",
+      texte: `Écris comme au gymnase : « Comment battre une zone 2-3 ? » B répond simplement et te propose des jeux à voir en 2D.` },
     { img: "visite/3-match.jpg", tag: "MODULE 02 · EN MATCH", titre: "Un problème ? Un jeu.",
-      texte: `Pendant le match, touche ce qui arrive : « Ils nous pressent », « Ils jouent en zone 2-3 »… Brown te montre tout de suite des jeux qui peuvent t'aider.` },
+      texte: `Pendant le match, touche ce qui arrive : « Ils nous pressent », « Ils jouent en zone 2-3 »… B te montre tout de suite des jeux qui peuvent t'aider.` },
     { img: "visite/5-jeu.jpg", tag: "MODULE 03 · JEUX DESSINÉS", titre: "Le jeu, étape par étape",
       texte: `Chaque jeu est animé étape par étape. Mets les prénoms de ${garcons() ? "tes joueurs" : "tes joueuses"} dans « Mon équipe » : ils apparaissent sur le terrain.` },
     { img: "visite/4-pratique.jpg", tag: "MODULE 04 · PRATIQUES", titre: "Ta pratique, prête",
       texte: CATEGORIE.exosLimites() ? `Pars de ton plan ou construis ta pratique avec tes exercices dessinés, chacun avec sa fiche et sa source.` : `Pars d'un plan tout fait ou construis le tien avec plus de 110 exercices dessinés, chacun avec sa fiche et sa source.` },
-    { img: null, tag: "DERNIÈRE ÉTAPE", titre: "Brown dans ta poche",
-      texte: `<b>iPhone</b> : touche <b>Partager</b> ⬆️ puis <b>« Sur l'écran d'accueil »</b>.<br><b>Android</b> : touche <b>⋮</b> puis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.<br>Ensuite, Brown marche même <b>sans Internet</b>, au gymnase.` }
+    { img: null, tag: "DERNIÈRE ÉTAPE", titre: "B dans ta poche",
+      texte: `<b>iPhone</b> : touche <b>Partager</b> ⬆️ puis <b>« Sur l'écran d'accueil »</b>.<br><b>Android</b> : touche <b>⋮</b> puis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.<br>Ensuite, B marche même <b>sans Internet</b>, au gymnase.` }
   ];
   const css = `
   #visite { position:fixed; inset:0; z-index:60; color:#e9f6f4; font-family:-apple-system, system-ui, sans-serif; overflow:hidden;
@@ -79,7 +79,7 @@ const VISITE = (() => {
   function ouvrir(ensuite) {
     if (el) return; i = 0; apres = typeof ensuite === "function" ? ensuite : null;
     if (!document.getElementById("v-style")) { const s = document.createElement("style"); s.id = "v-style"; s.textContent = css; document.head.appendChild(s); }
-    el = document.createElement("div"); el.id = "visite"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Visite guidée de Brown");
+    el = document.createElement("div"); el.id = "visite"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Visite guidée de B");
     el.innerHTML = `<div class="v-grille"></div><div class="v-haut"><div class="v-barres"></div><button class="v-passer" type="button">PASSER</button></div><div class="v-scene"></div>
       <div class="v-bas"><button class="v-prec" type="button">←</button><button class="v-suiv" type="button">Suivant →</button></div>`;
     document.body.appendChild(el);

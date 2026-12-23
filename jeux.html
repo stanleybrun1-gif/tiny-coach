@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brown — tableau de coach</title>
+<title>B — tableau de coach</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
   :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; --bleu:#5aa7ff; }
@@ -86,7 +86,7 @@
 <body>
 <header>
   <button id="retourJeu" onclick="history.length > 1 ? history.back() : location.href = '/'">◀ Retour</button>
-  <h1>🏀 Les jeux dessinés de <span>Brown</span></h1>
+  <h1>🏀 Les jeux dessinés de <span>B</span></h1>
   <p>Choisis un jeu, puis appuie sur ▶ Lecture ou avance étape par étape.</p>
 </header>
 <div id="partage" hidden><section><b id="partTitre"></b><p id="partTexte"></p><div id="partChoix"></div><button id="fermerPartage">Fermer</button></section></div>
@@ -453,7 +453,7 @@ async function filmer(sansNoms) {
     g.fillStyle = "#f2dc8b"; g.font = `700 26px ${police}`; g.fillText(document.getElementById("etapes").textContent, 40, HAUT + TH + 40);
     g.fillStyle = "#f1ebd3"; g.font = `600 34px ${police}`;
     lignes(document.getElementById("texte").textContent, W - 80).slice(0, 3).forEach((l, n) => g.fillText(l, 40, HAUT + TH + 88 + n * 44));
-    g.fillStyle = "#b3cdce"; g.font = `600 20px ${police}`; g.textAlign = "right"; g.fillText("🏀 Brown", W - 30, 62); g.textAlign = "left";
+    g.fillStyle = "#b3cdce"; g.font = `600 20px ${police}`; g.textAlign = "right"; g.fillText("🏀 B", W - 30, 62); g.textAlign = "left";
   }
   (function boucle() { if (fini) return; image(); peindre(); requestAnimationFrame(boucle); })();
   await attendre(400); rec.start(500); await attendre(1200);
@@ -462,7 +462,7 @@ async function filmer(sansNoms) {
   await new Promise(r => { rec.onstop = r; rec.stop(); });
   finFilm(sansNoms);
   const mime = (rec.mimeType || type || "video/webm").split(";")[0], ext = mime.includes("mp4") ? "mp4" : "webm";
-  const nom = "Brown - " + j.titre.replace(/[\\/:*?"<>|]/g, "").slice(0, 60) + "." + ext, fichier = new File(morceaux, nom, { type: mime });
+  const nom = "B - " + j.titre.replace(/[\\/:*?"<>|]/g, "").slice(0, 60) + "." + ext, fichier = new File(morceaux, nom, { type: mime });
   const url = URL.createObjectURL(fichier), boutons = [];
   if (navigator.canShare && navigator.canShare({ files: [fichier] }))
     boutons.push(bouton("📤 Envoyer", async () => { try { await navigator.share({ files: [fichier], title: j.titre }); } catch (e) { if (e.name !== "AbortError") document.getElementById("partTexte").textContent = "L'envoi n'a pas marché. Utilise « Enregistrer la vidéo »."; } }, true));

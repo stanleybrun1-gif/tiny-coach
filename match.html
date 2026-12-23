@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brown — en match</title>
+<title>B — en match</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
   :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; }
@@ -151,7 +151,7 @@ $("cherche").oninput = () => {
   if (!mots.length) return afficher(MODES[pratique() ? "pratique" : "match"].onglets[0][0]);
   document.querySelectorAll("#groupes button").forEach(b => b.classList.remove("actif"));
   const t = Object.keys(JEUX).filter(id => /^exercice/.test(JEUX[id].contre) === pratique() && exo(id)).filter(id => { const x = net(JEUX[id].titre + " " + JEUX[id].contre + " " + JEUX[id].resume); return mots.every(m => x.includes(m)); });
-  zone.innerHTML = t.length ? "" : '<div class="rien">Rien trouvé. Essaie un mot plus court, ou demande à Brown.</div>';
+  zone.innerHTML = t.length ? "" : '<div class="rien">Rien trouvé. Essaie un mot plus court, ou demande à B.</div>';
   t.forEach(id => { const b = document.createElement("button"); b.className = "tuile"; b.innerHTML = `<b>${JEUX[id].titre}</b><small>${JEUX[id].resume}</small>`;
     b.onclick = () => entrer({ ids:t, id }); zone.appendChild(b); });
 };

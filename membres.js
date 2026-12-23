@@ -61,15 +61,15 @@ const MEMBRES = (() => {
     const p = document.getElementById("porte");
     p.innerHTML = `<div class="pt-boite bienvenue"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><p class="salut">Bienvenue sur la plateforme</p><h2>B Assistant Coach</h2>
       <p class="pt-qui">${m.nom}</p><div class="pt-titre">🏆 ${m.titre}</div>
-      <p class="pt-mot">Content de t'avoir avec nous. Brown va t'aider à préparer tes pratiques et à prendre les bonnes décisions en match, avec ${garcons ? "tes joueurs" : "tes joueuses"}.</p>
-      <button type="button" id="go">Découvrir comment Brown fonctionne →</button></div>`;
+      <p class="pt-mot">Content de t'avoir avec nous. B va t'aider à préparer tes pratiques et à prendre les bonnes décisions en match, avec ${garcons ? "tes joueurs" : "tes joueuses"}.</p>
+      <button type="button" id="go">Découvrir comment B fonctionne →</button></div>`;
     document.getElementById("go").onclick = () => { p.remove(); fini && fini(); };
   }
   function porte(fini) {
     const p = document.createElement("div"); p.id = "porte";
-    p.innerHTML = `<form class="pt-boite"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><h1 style="line-height:1.12;margin-bottom:8px">B <span>Assistant Coach</span></h1><p class="pt-sous">Le coach, c'est toi. Brown t'aide.</p><p class="pt-mission">Mieux préparer, mieux décider en match, et faire grandir tes athlètes.</p>
+    p.innerHTML = `<form class="pt-boite"><img src="logo.svg" alt="" style="width:104px;height:104px;border-radius:24%;display:block;margin:0 auto 14px;box-shadow:0 0 0 1px #2b6a73,0 12px 40px #0008"><h1 style="line-height:1.12;margin-bottom:8px">B <span>Assistant Coach</span></h1><p class="pt-sous">Le coach, c'est toi. B t'aide.</p><p class="pt-mission">Mieux préparer, mieux décider en match, et faire grandir tes athlètes.</p>
       <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ton code" maxlength="12" aria-label="Ton code de membre">
-      <button type="submit">Entrer</button><div class="pt-err" id="err"></div><p class="pt-petit">Brown est réservé aux membres. Demande ton code à la personne qui t'a parlé de Brown.</p></form>`;
+      <button type="submit">Entrer</button><div class="pt-err" id="err"></div><p class="pt-petit">B est réservé aux membres. Demande ton code à la personne qui t'a parlé de B.</p></form>`;
     document.body.appendChild(p);
     const f = p.querySelector("form"), champ = p.querySelector("#code");
     setTimeout(() => champ.focus(), 300);
@@ -85,7 +85,7 @@ const MEMBRES = (() => {
   }
   function demarrer(fini) {
     const m = lire();
-    if (!m) { porte(fini); if (termine()) { const e = document.getElementById("err"); if (e) e.textContent = "La période d'essai est terminée. Merci pour ton aide ! Parles-en à la personne qui t'a parlé de Brown."; } return; }
+    if (!m) { porte(fini); if (termine()) { const e = document.getElementById("err"); if (e) e.textContent = "La période d'essai est terminée. Merci pour ton aide ! Parles-en à la personne qui t'a parlé de B."; } return; }
     let b = null; try { b = sessionStorage.getItem("tiny-bienvenue"); sessionStorage.removeItem("tiny-bienvenue"); } catch (e) {}
     if (b) { const p = document.createElement("div"); p.id = "porte"; document.body.appendChild(p); bienvenue(m, fini); }
   }
@@ -120,23 +120,23 @@ const MEMBRES = (() => {
   function bientot(texte) {
     if (document.getElementById("ferme")) return;
     const d = document.createElement("div"); d.id = "ferme";
-    d.innerHTML = `<div class="f"><div class="cad">🔒</div><h3>Bientôt disponible</h3><p>${texte || "Cette partie de Brown n'est pas ouverte pendant la version d'essai."}</p><div class="rang" style="display:flex;gap:8px"><button class="oui" type="button">Retour à l'accueil</button></div></div>`;
+    d.innerHTML = `<div class="f"><div class="cad">🔒</div><h3>Bientôt disponible</h3><p>${texte || "Cette partie de B n'est pas ouverte pendant la version d'essai."}</p><div class="rang" style="display:flex;gap:8px"><button class="oui" type="button">Retour à l'accueil</button></div></div>`;
     document.body.appendChild(d); d.querySelector("button").onclick = () => { location.href = "index.html"; };
   }
   function avis() {
     if (document.getElementById("avis")) return;
     const d = document.createElement("div"); d.id = "avis";
     const notes = lireAvis();
-    d.innerHTML = `<div class="f"><h3>💬 Mon avis sur Brown</h3><p style="margin:0 0 10px;color:#a6cdc9;font-size:14px">Note ce qui marche, ce qui manque ou ce qui semble faux. C'est gardé sur cet appareil. Touche « Envoyer mes notes » pour les partager.</p>
+    d.innerHTML = `<div class="f"><h3>💬 Mon avis sur B</h3><p style="margin:0 0 10px;color:#a6cdc9;font-size:14px">Note ce qui marche, ce qui manque ou ce qui semble faux. C'est gardé sur cet appareil. Touche « Envoyer mes notes » pour les partager.</p>
       <textarea placeholder="Ex. : l'exercice « Sortir du coin » est super pour mon équipe juvénile…"></textarea>
       <div class="rang"><button class="oui" type="button" data-a="garder">Garder la note</button><button type="button" data-a="envoyer">📤 Envoyer mes notes</button><button type="button" data-a="fermer">Fermer</button></div>
       <p style="margin:16px 0 4px;color:#3fe0d0;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:2px">QUESTIONS POUR LA FIN DE L'ESSAI</p><ul>${QUESTIONS.map(q => "<li>" + q + "</li>").join("")}</ul>
       <div class="notes">${notes.length ? "<b>Tes notes (" + notes.length + ")</b>" + notes.map(n => "<div>" + n.date + " · " + n.ecran + "\n" + n.texte.replace(/[<>&]/g, "") + "</div>").join("") : ""}</div></div>`;
     document.body.appendChild(d);
     d.addEventListener("click", async e => { const a = e.target.dataset && e.target.dataset.a; if (!a && e.target !== d) return; if (!a || a === "fermer") return d.remove();
-      if (a === "garder") { const t = d.querySelector("textarea").value.trim(); if (!t) return; const l = lireAvis(); l.push({ date: auj(), ecran: document.title.replace(/^(Brown|B Assistant Coach)\s*[—-]?\s*/, "") || "Brown", texte: t }); try { localStorage.setItem(AVIS, JSON.stringify(l)); } catch (x) {} d.remove(); avis(); }
-      if (a === "envoyer") { const l = lireAvis(); const m = lire() || {}; const txt = "Mon avis sur Brown (" + (m.nom || "") + ")\n\n" + (l.map(n => "• " + n.date + " — " + n.ecran + " : " + n.texte).join("\n") || "(pas encore de note)");
-        try { if (navigator.share) await navigator.share({ title: "Mon avis sur Brown", text: txt }); else { await navigator.clipboard.writeText(txt); e.target.textContent = "✓ Copié"; } } catch (x) { try { await navigator.clipboard.writeText(txt); e.target.textContent = "✓ Copié"; } catch (y) {} } } });
+      if (a === "garder") { const t = d.querySelector("textarea").value.trim(); if (!t) return; const l = lireAvis(); l.push({ date: auj(), ecran: document.title.replace(/^(Brown|B)( Assistant Coach)?\s*[—-]?\s*/, "") || "B", texte: t }); try { localStorage.setItem(AVIS, JSON.stringify(l)); } catch (x) {} d.remove(); avis(); }
+      if (a === "envoyer") { const l = lireAvis(); const m = lire() || {}; const txt = "Mon avis sur B (" + (m.nom || "") + ")\n\n" + (l.map(n => "• " + n.date + " — " + n.ecran + " : " + n.texte).join("\n") || "(pas encore de note)");
+        try { if (navigator.share) await navigator.share({ title: "Mon avis sur B", text: txt }); else { await navigator.clipboard.writeText(txt); e.target.textContent = "✓ Copié"; } } catch (x) { try { await navigator.clipboard.writeText(txt); e.target.textContent = "✓ Copié"; } catch (y) {} } } });
   }
   function essaiUI() {
     const m = lire(); if (!m || window !== window.top) return;

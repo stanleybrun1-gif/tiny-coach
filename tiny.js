@@ -60,7 +60,7 @@ const EXPRESSIONS = [[/\btime ?out/g, "temps mort"], [/\blay ?up/g, "lay up"], [
   [/\bpresse (?:en )?(1)(2)(1)(1)\b/g, "presse $1-$2-$3-$4"]];
 
 // « Dis Brown, … » : on enlève l'appel par son nom (copie de cahier.py)
-const APPEL = /^[^a-z0-9à-ÿ]*(?:(?:dis|dit|h[eé]|hey|eh|ok|allo|allô)[\s,]+)?(?:brown|braune|braoun|tiny|tini|tinny|taini|tayni)(?![a-z0-9_à-ÿ])[\s,.:;!?]*/i;
+const APPEL = /^[^a-z0-9à-ÿ]*(?:(?:(?:dis|dit|h[eé]|hey|eh|ok|allo|allô)[\s,]+)?(?:brown|braune|braoun|tiny|tini|tinny|taini|tayni)|(?:dis|dit|h[eé]|hey|ok|allo|allô)[\s,]+b|b(?=\s*,))(?![a-z0-9_à-ÿ])[\s,.:;!?]*/i;
 const sansAppel = t => t.replace(APPEL, "");
 
 // Score, temps et fautes dits au banc : ramenés à une leçon connue (copie de cahier.py)

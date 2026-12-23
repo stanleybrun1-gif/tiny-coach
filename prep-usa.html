@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brown — préparation USA</title>
+<title>B — préparation USA</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
   :root { --fond:#07343b; --carte:#0f474f; --bord:#2b6a73; --texte:#f1ebd3; --doux:#b3cdce; --orange:#f2dc8b; }
@@ -114,11 +114,11 @@ const choix = (cle, o, v) => `<div class="choix">${Object.keys(o).map(k => `<but
 const VUES = {
   semaine: ["📅 Semaine", () => choix("saison", SEMAINES, saison) + carte(saison, SEMAINES[saison].map(([j, t]) => `<div class="jour"><b>${j}</b><span>${t}</span></div>`).join("")) +
     carte("Pour ne pas se blesser", "<ul><li>Au plus 14 heures de basket organisé par semaine.</li><li>Au moins 1 jour de repos complet, et 8 à 10 heures de sommeil par nuit.</li><li>Au plus 9 ou 10 mois de basket organisé par année.</li><li>Plus de pratiques ou de matchs ? On enlève une séance.</li><li>Douleur : on arrête et on en parle à un adulte.</li></ul>") +
-    '<p class="doux">La semaine est une proposition de Brown, à ajuster avec le coach. Le but est de progresser : ce n\'est pas une garantie de jouer en NCAA.</p>' + sources("usab", "nbay")],
+    '<p class="doux">La semaine est une proposition de B, à ajuster avec le coach. Le but est de progresser : ce n\'est pas une garantie de jouer en NCAA.</p>' + sources("usab", "nbay")],
   seances: ["🏀 Séances", () => '<p>60 minutes, seule ou à deux : 10 min d\'échauffement, 45 min de travail, 5 min de retour au calme.' + (prat ? " Touche un exercice pour voir le dessin." : "") + "</p><br>" +
     Object.entries(SEANCES).map(([n, l]) => carte(n, l.map(([x, m, t]) => JEUX[x] ? exo(x, t || m + " min") : libre(x, m + " min")).join(""))).join("") +
     "<h2>Selon la position</h2>" + choix("position", POSITIONS, position) + carte(position, `<p>${POSITIONS[position][0]}</p><br>` + POSITIONS[position][1].map(x => exo(x)).join("")) +
-    '<p class="doux">Le choix des exercices et des minutes est une proposition de Brown.</p>' + sources("ncsa")],
+    '<p class="doux">Le choix des exercices et des minutes est une proposition de B.</p>' + sources("ncsa")],
   mouvements: ["🌀 Mouvements", () => "<p>Un mouvement répond à la défense. Apprends-en deux ou trois à la fois, puis essaie-les en vrai 1 contre 1.</p>" +
     Object.entries(MOUVEMENTS).map(([g, l]) => `<h2>${g}</h2>` + l.map(([n, q, c, p, id]) => carte(n, `<p><b>Quand :</b> ${q}</p><p><b>Comment :</b> ${c}</p><p><b>Pour s'exercer :</b> ${p}</p>` + (id && prat ? "<br>" + exo(id) : ""))).join("")).join("") + sources("psb", "bfc", "clip")],
   jeux: ["🆚 Jeux", () => "<h2>À deux</h2>" +
